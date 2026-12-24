@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOALA MATCHA - بطاقة الولاء</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #FAF7F2; color: #2b3326; margin: 0; padding: 20px; }
+    .card { max-width: 440px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+    h1 { margin: 0 0 8px; font-size: 22px; text-align: center; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs button { flex: 1; padding: 10px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 700; background: #ece8df; }
+    .tabs button.active { background: #4A5D3F; color: #fff; }
+    input, button.primary { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px; margin-top: 8px; font-size: 15px; }
+    input { border: 1px solid #d5cfc2; }
+    button.primary { border: 0; background: #4A5D3F; color: #fff; font-weight: 700; cursor: pointer; }
+    .stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; text-align: center; }
+    .stamp { padding: 10px; border-radius: 12px; border: 1px dashed #8CA37A; background: #f6f8f4; font-size: 13px; }
+    .stamp.done { background: #4A5D3F; color: #fff; border-style: solid; }
+    .msg { margin-top: 10px; padding: 10px; border-radius: 10px; background: #f3f1ec; font-size: 14px; text-align: center; }
+    .qr-box { text-align: center; margin-top: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>KOALA MATCHA</h1>
+    <div class="tabs">
+      <button id="tabCustomer" class="active" type="button">بطاقة العميل</button>
+      <button id="tabMerchant" type="button">لوحة التاجر</button>
+    </div>
+
+    <div id="customerView">
+      <input id="phoneInput" type="tel" placeholder="رقم الجوال مثل 05XXXXXXXX" />
+      <button class="primary" id="loadCardBtn" type="button">دخول / عرض بطاقتي</button>
+      <div id="cardArea" class="hidden">
+        <div class="stamps" id="stampsGrid"></div>
+        <input id="codeInput" type="text" placeholder="أدخل رمز الطلب مثل KM-123456" />
+        <button class="primary" id="redeemBtn" type="button">إضافة ختم</button>
+      </div>
+    </div>
+
+    <div id="merchantView" class="hidden">
+      <div id="pinArea">
+        <input id="pinInput" type="password" placeholder="رمز التاجر (الافتراضي 1234)" />
+        <button class="primary" id="loginBtn" type="button">دخول لوحة التاجر</button>
+      </div>
+      <div id="panelArea" class="hidden">
+        <button class="primary" id="genCodeBtn" type="button">+ توليد باركود طلب جديد</button>
+        <div class="qr-box" id="qrResult"></div>
+      </div>
+    </div>
+
+    <div class="msg" id="statusMsg">جاهز</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyATH6AIfEMgTWWXcj5Ja9l8Ajq3n5IQnpc",
+      authDomain: "koala-matca.firebaseapp.com",
+      databaseURL: "https://koala-matca-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "koala-matca",
+      storageBucket: "koala-matca.firebasestorage.app",
+      messagingSenderId: "720954453280",
+      appId: "1:720954453280:web:dd0dc320d1cef212253b45",
+      measurementId: "G-DWL192MCWB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const setMsg = (t) => ($("statusMsg").textContent = t);
+    let currentPhone = "";
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("code")) $("codeInput").value = params.get("code");
+
+    $("tabCustomer").onclick = () => {
+      $("tabCustomer").classList.add("active");
+      $("tabMerchant").classList.remove("active");
+      $("customerView").classList.remove("hidden");
+      $("merchantView").classList.add("hidden");
+    };
+    $("tabMerchant").onclick = () => {
+      $("tabMerchant").classList.add("active");
+      $("tabCustomer").classList.remove("active");
+      $("merchantView").classList.remove("hidden");
+      $("customerView").classList.add("hidden");
+    };
+
+    function renderStamps(count) {
+      const grid = $("stampsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const d = document.createElement("div");
+        d.className = "stamp" + (i <= count ? " done" : "");
+        d.textContent = `ختم ${i}`;
+        grid.appendChild(d);
+      }
+      const free = document.createElement("div");
+      free.className = "stamp" + (count >= 5 ? " done" : "");
+      free.textContent = "السادس مجاني";
+      grid.appendChild(free);
+    }
+
+    $("loadCardBtn").onclick = async () => {
+      currentPhone = $("phoneInput").value.replace(/\D/g, "");
+      if (currentPhone.length < 8) return setMsg("اكتب رقم جوال صحيح");
+      const snap = await get(ref(db, `customers/${currentPhone}`));
+      const stamps = snap.exists() ? (snap.val().stamps || 0) : 0;
+      $("cardArea").classList.remove("hidden");
+      renderStamps(stamps);
+      setMsg(`بطاقتك جاهزة — الأختام الحالية: ${stamps}/5`);
+    };
+
+    $("redeemBtn").onclick = async () => {
+      const code = $("codeInput").value.trim().toUpperCase();
+      if (!currentPhone) return setMsg("ادخل رقم الجوال أولاً");
+      if (!code) return setMsg("أدخل رمز الطلب");
+      const orderRef = ref(db, `orders/${code}`);
+      const snap = await get(orderRef);
+      if (!snap.exists()) return setMsg("الرمز غير موجود");
+      if (snap.val().used) return setMsg("الرمز مستخدم من قبل");
+
+      const userRef = ref(db, `customers/${currentPhone}`);
+      const userSnap = await get(userRef);
+      const prev = userSnap.exists() ? (userSnap.val().stamps || 0) : 0;
+      const next = prev >= 5 ? 1 : prev + 1;
+
+      await update(orderRef, { used: true, usedBy: currentPhone, usedAt: Date.now() });
+      await set(userRef, { stamps: next, updatedAt: Date.now() });
+      renderStamps(next);
+      $("codeInput").value = "";
+      setMsg(`تم إضافة الختم! رصيدك الآن ${next}/5`);
+    };
+
+    $("loginBtn").onclick = () => {
+      if ($("pinInput").value !== "1234") return setMsg("رمز التاجر غير صحيح");
+      $("pinArea").classList.add("hidden");
+      $("panelArea").classList.remove("hidden");
+      setMsg("تم الدخول للوحة التاجر");
+    };
+
+    $("genCodeBtn").onclick = async () => {
+      const code = "KM-" + Math.floor(100000 + Math.random() * 900000);
+      await set(ref(db, `orders/${code}`), { used: false, createdAt: Date.now() });
+      const url = `${location.origin}${location.pathname}?code=${encodeURIComponent(code)}`;
+      const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+      $("qrResult").innerHTML = `<p><strong>${code}</strong></p><img src="${qrImg}" alt="QR" /><p style="font-size:12px;word-break:break-all">${url}</p>`;
+      setMsg("تم توليد باركود استخدام واحد");
+    };
+  </script>
+</body>
+</html>
