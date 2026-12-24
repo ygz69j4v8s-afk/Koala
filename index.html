@@ -27,7 +27,9 @@
       --radius: 22px;
       --shadow: 0 14px 40px rgba(38, 43, 36, 0.08);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
       background:
@@ -40,289 +42,239 @@
       justify-content: center;
       padding: 18px 14px 40px;
     }
-    .app { width: 100%; max-width: 440px; }
-    .brand { text-align: center; margin-bottom: 16px; }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    /* Header & Brand */
+    .brand {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
     .logo-badge {
-      width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 50%;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
       background: linear-gradient(145deg, var(--matcha), var(--matcha-dark));
-      display: flex; align-items: center; justify-content: center; font-size: 36px;
-      box-shadow: 0 10px 24px rgba(63, 85, 57, 0.26); border: 3px solid #fff; position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      box-shadow: 0 10px 24px rgba(63, 85, 57, 0.26);
+      border: 3px solid #fff;
+      position: relative;
     }
+
     .logo-badge::after {
-      content: "✦"; position: absolute; top: -2px; left: -2px; width: 22px; height: 22px;
-      border-radius: 50%; background: var(--lavender); color: #fff; font-size: 12px;
-      display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+      content: "✦";
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--lavender);
+      color: #fff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
     }
-    .brand h1 { font-family: 'DM Serif Display', serif; letter-spacing: 1.5px; font-size: 26px; color: var(--matcha-dark); line-height: 1.1; }
-    .brand-tag { display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: var(--lavender-soft); color: #5b4a7d; font-size: 12px; font-weight: 700; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #eae5dc; padding: 5px; border-radius: 16px; margin-bottom: 16px; }
-    .tab-btn { border: none; background: transparent; padding: 10px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; }
-    .tab-btn.active { background: var(--matcha); color: #fff; box-shadow: 0 4px 12px rgba(63, 85, 57, 0.25); }
-    .card { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 14px; }
+
+    .brand h1 {
+      font-family: 'DM Serif Display', serif;
+      letter-spacing: 1.5px;
+      font-size: 26px;
+      color: var(--matcha-dark);
+      line-height: 1.1;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--lavender-soft);
+      color: #5b4a7d;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #eae5dc;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--matcha);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(63, 85, 57, 0.25);
+    }
+
+    /* Card Container */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
     .hidden { display: none !important; }
-    label { display: block; font-size: 13px; font-weight: 700; color: var(--matcha-dark); margin-bottom: 6px; }
-    input[type="text"], input[type="tel"], input[type="password"] {
-      width: 100%; padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--line);
-      background: #faf8f4; font-family: inherit; font-size: 15px; color: var(--ink); outline: none; margin-bottom: 12px;
+
+    /* Inputs & Buttons */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--matcha-dark);
+      margin-bottom: 6px;
     }
-    .btn { width: 100%; border: none; border-radius: 14px; padding: 13px 16px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: var(--matcha); color: #fff; }
-    .btn-lavender { background: #6c5b92; color: #fff; }
-    .btn-outline { background: transparent; color: var(--matcha-dark); border: 1.5px solid var(--line); margin-top: 8px; }
-    .btn-danger { background: #f9ebe9; color: var(--danger); border: 1px solid #ecc9c5; margin-top: 8px; }
-    .status { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; background: #f2efe9; color: var(--muted); }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="password"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #faf8f4;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+    }
+
+    input:focus {
+      border-color: var(--matcha);
+      background: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--matcha);
+      color: #fff;
+    }
+
+    .btn-lavender {
+      background: #6c5b92;
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--matcha-dark);
+      border: 1.5px solid var(--line);
+      margin-top: 8px;
+    }
+
+    .btn-danger {
+      background: #f9ebe9;
+      color: var(--danger);
+      border: 1px solid #ecc9c5;
+      margin-top: 8px;
+    }
+
+    /* Status pill */
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      background: #f2efe9;
+      color: var(--muted);
+    }
     .status.ok { background: #e6f4ea; color: var(--success); }
     .status.err { background: #fdecea; color: var(--danger); }
-    .loyalty-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
-    .phone-chip { background: var(--matcha-soft); color: var(--matcha-dark); padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; direction: ltr; }
-    .stamps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px; }
-    .stamp { aspect-ratio: 1; border-radius: 18px; border: 2px dashed #cfc9bd; background: #faf8f4; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; color: #bdb6a8; }
-    .stamp span { font-size: 11px; font-weight: 700; margin-top: 4px; }
-    .stamp.filled { border: 2px solid var(--matcha); background: linear-gradient(145deg, #e9f0e4, #d7e3d0); color: var(--matcha-dark); }
-    .stamp.gift { border-color: var(--lavender); background: var(--lavender-soft); color: #6c5b92; }
-    .stamp.gift.ready { background: linear-gradient(145deg, #7c68aa, #5a4980); color: #fff; border-color: #5a4980; }
-    .progress-text { text-align: center; font-size: 14px; font-weight: 700; color: var(--matcha-dark); margin-bottom: 14px; }
-    .qr-result { margin-top: 16px; padding: 16px; border-radius: 18px; background: #fff; border: 1.5px solid var(--line); text-align: center; }
-    #qr-container { display: flex; justify-content: center; margin: 12px 0; }
-    .code-badge { display: inline-block; background: var(--matcha-soft); color: var(--matcha-dark); font-weight: 800; font-size: 18px; letter-spacing: 1px; padding: 6px 14px; border-radius: 10px; direction: ltr; }
-    .qr-link { font-size: 11px; color: var(--muted); word-break: break-all; margin-top: 8px; direction: ltr; }
-    .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: #faf8f4; border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
-    .stat-box strong { display: block; font-size: 20px; color: var(--matcha-dark); }
-    .stat-box small { color: var(--muted); font-size: 12px; }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="brand">
-      <div class="logo-badge">🐨</div>
-      <h1>KOALA MATCHA</h1>
-      <span class="brand-tag">اشترِ 5 أكواب واحصل على الـ 6 مجاناً ✦</span>
-    </div>
 
-    <div class="tabs no-print">
-      <button class="tab-btn active" id="tab-customer" onclick="switchTab('customer')">بطاقة العميل</button>
-      <button class="tab-btn" id="tab-merchant" onclick="switchTab('merchant')">لوحة التاجر</button>
-    </div>
-
-    <section id="customer-view">
-      <div class="card" id="login-card">
-        <label for="phone-input">رقم الجوال لفتح بطاقة الولاء</label>
-        <input type="tel" id="phone-input" placeholder="مثال: 05XXXXXXXX" inputmode="numeric" />
-        <button class="btn btn-primary" onclick="loadCustomerCard()">دخول / عرض بطاقتي</button>
-        <div class="status" id="login-status">جاهز</div>
-      </div>
-
-      <div class="card hidden" id="loyalty-card">
-        <div class="loyalty-header">
-          <div>
-            <div style="font-size:12px;color:var(--muted)">بطاقة ولاء</div>
-            <div style="font-weight:800;font-size:16px">KOALA MATCHA</div>
-          </div>
-          <div class="phone-chip" id="display-phone">05XXXXXXXX</div>
-        </div>
-        <div class="stamps-grid" id="stamps-grid"></div>
-        <div class="progress-text" id="progress-text"></div>
-        <button class="btn btn-lavender hidden" id="redeem-btn" onclick="redeemFreeDrink()">🎉 استبدال الكوب الـ 6 المجاني الآن</button>
-        <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)">
-          <label for="order-code-input">أدخل كود الطلب (أو امسح QR الكاشير)</label>
-          <input type="text" id="order-code-input" placeholder="KM-XXXXXX" style="text-transform:uppercase;direction:ltr;text-align:center" />
-          <button class="btn btn-primary" onclick="claimOrderStamp()">إضافة ختم الطلب</button>
-        </div>
-        <button class="btn btn-outline" onclick="logoutCustomer()">تبديل رقم الجوال</button>
-        <div class="status" id="card-status">جاهز</div>
-      </div>
-    </section>
-
-    <section id="merchant-view" class="hidden">
-      <div class="card" id="merchant-login">
-        <label for="pin-input">رمز دخول التاجر (PIN)</label>
-        <input type="password" id="pin-input" placeholder="••••" inputmode="numeric" />
-        <button class="btn btn-primary" onclick="unlockMerchant()">دخول لوحة التاجر</button>
-        <div class="status" id="merchant-login-status">مخصص لموظفي المتجر</div>
-      </div>
-
-      <div class="card hidden" id="merchant-panel">
-        <div class="mini-stats">
-          <div class="stat-box"><strong id="stat-codes">0</strong><small>أكواد فعّالة</small></div>
-          <div class="stat-box"><strong id="stat-used">0</strong><small>أختام مستخدمة</small></div>
-        </div>
-        <button class="btn btn-primary no-print" onclick="generateOrderCode()">+ توليد باركود طلب جديد</button>
-        <div class="qr-result hidden" id="qr-result">
-          <div style="font-size:13px;color:var(--muted);margin-bottom:6px">كود استخدام واحد للعميل</div>
-          <div class="code-badge" id="generated-code">KM-000000</div>
-          <div id="qr-container"></div>
-          <div class="qr-link" id="generated-link"></div>
-          <button class="btn btn-outline no-print" onclick="window.print()">طباعة الباركود</button>
-        </div>
-        <button class="btn btn-danger no-print" onclick="lockMerchant()">قفل لوحة التاجر</button>
-        <div class="status no-print" id="merchant-status">جاهز لتوليد الأكواد</div>
-      </div>
-    </section>
-  </div>
-
-  <script>
-    let db = null;
-    try {
-      const firebaseConfig = {
-        databaseURL: "https://koala-matca-default-rtdb.europe-west1.firebasedatabase.app/"
-      };
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-    } catch (e) {
-      window.addEventListener("DOMContentLoaded", () => {
-        setStatus("login-status", "تنبيه تهيئة Firebase: " + e.message, "err");
-      });
+    /* Loyalty Card Visual */
+    .loyalty-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--line);
     }
 
-    const MERCHANT_PIN = "1234";
-    let currentPhone = null;
-    const scannedCode = new URLSearchParams(window.location.search).get("code");
-
-    window.addEventListener("DOMContentLoaded", () => {
-      try {
-        const savedPhone = localStorage.getItem("koala_phone");
-        if (scannedCode) document.getElementById("order-code-input").value = scannedCode.toUpperCase();
-        if (savedPhone) {
-          document.getElementById("phone-input").value = savedPhone;
-          loadCustomerCard();
-        }
-      } catch (_) {}
-    });
-
-    function switchTab(tab) {
-      const isCust = tab === "customer";
-      document.getElementById("customer-view").classList.toggle("hidden", !isCust);
-      document.getElementById("merchant-view").classList.toggle("hidden", isCust);
-      document.getElementById("tab-customer").classList.toggle("active", isCust);
-      document.getElementById("tab-merchant").classList.toggle("active", !isCust);
+    .phone-chip {
+      background: var(--matcha-soft);
+      color: var(--matcha-dark);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      direction: ltr;
     }
 
-    function setStatus(id, msg, type = "") {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = msg;
-      el.className = "status" + (type ? " " + type : "");
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
     }
 
-    function normalizePhone(raw) { return (raw || "").replace(/\D/g, ""); }
-
-    function loadCustomerCard() {
-      const phone = normalizePhone(document.getElementById("phone-input").value);
-      if (phone.length < 9) { setStatus("login-status", "الرجاء إدخال رقم جوال صحيح", "err"); return; }
-      currentPhone = phone;
-      try { localStorage.setItem("koala_phone", phone); } catch (_) {}
-      document.getElementById("display-phone").textContent = phone;
-      document.getElementById("login-card").classList.add("hidden");
-      document.getElementById("loyalty-card").classList.remove("hidden");
-      renderStamps(0);
-      if (!db) { setStatus("card-status", "تعذر الاتصال بقاعدة البيانات", "err"); return; }
-      db.ref("customers/" + phone).on("value", (snap) => {
-        const data = snap.val() || { stamps: 0 };
-        renderStamps(data.stamps || 0);
-      }, () => setStatus("card-status", "تعذر الاتصال بقاعدة البيانات", "err"));
+    .stamp {
+      aspect-ratio: 1;
+      border-radius: 18px;
+      border: 2px dashed #cfc9bd;
+      background: #faf8f4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #bdb6a8;
+      position: relative;
+      transition: all 0.25s ease;
     }
 
-    function renderStamps(count) {
-      const grid = document.getElementById("stamps-grid");
-      grid.innerHTML = "";
-      for (let i = 1; i <= 5; i++) {
-        const filled = i <= count;
-        const div = document.createElement("div");
-        div.className = "stamp" + (filled ? " filled" : "");
-        div.innerHTML = filled ? `🍵<span>ختم ${i}</span>` : `${i}<span>ماتشا</span>`;
-        grid.appendChild(div);
-      }
-      const giftReady = count >= 5;
-      const gift = document.createElement("div");
-      gift.className = "stamp gift" + (giftReady ? " ready" : "");
-      gift.innerHTML = "🎁<span>مجاناً</span>";
-      grid.appendChild(gift);
-      document.getElementById("redeem-btn").classList.toggle("hidden", !giftReady);
-      document.getElementById("progress-text").textContent = giftReady
-        ? "مبروك! كوبك الـ 6 المجاني جاهز للاستبدال 🎉"
-        : `لديك ${count} من 5 أختام — باقي ${5 - count} للكوب المجاني`;
+    .stamp span {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
     }
 
-    function claimOrderStamp() {
-      if (!db) { setStatus("card-status", "قاعدة البيانات غير متاحة", "err"); return; }
-      const code = document.getElementById("order-code-input").value.trim().toUpperCase();
-      if (!code) { setStatus("card-status", "أدخل كود الطلب أولاً", "err"); return; }
-      const codeRef = db.ref("orderCodes/" + code);
-      codeRef.once("value").then((snap) => {
-        const info = snap.val();
-        if (!info) return setStatus("card-status", "الكود غير صحيح أو غير موجود", "err");
-        if (info.used) return setStatus("card-status", "تم استخدام هذا الكود مسبقاً", "err");
-        const custRef = db.ref("customers/" + currentPhone);
-        custRef.once("value").then((cSnap) => {
-          const cData = cSnap.val() || { stamps: 0 };
-          const nextStamps = Math.min((cData.stamps || 0) + 1, 5);
-          codeRef.update({ used: true, usedBy: currentPhone, usedAt: new Date().toISOString() });
-          custRef.update({ stamps: nextStamps }).then(() => {
-            document.getElementById("order-code-input").value = "";
-            setStatus("card-status", "تمت إضافة ختم جديد بنجاح ✅", "ok");
-          });
-        });
-      }).catch(() => setStatus("card-status", "تعذر التحقق من الكود", "err"));
-    }
-
-    function redeemFreeDrink() {
-      if (!db || !confirm("تأكيد استبدال الكوب الـ 6 المجاني وتصفير البطاقة؟")) return;
-      const custRef = db.ref("customers/" + currentPhone);
-      custRef.once("value").then((snap) => {
-        const data = snap.val() || { stamps: 0, freeRedeemed: 0 };
-        if ((data.stamps || 0) < 5) return;
-        custRef.update({ stamps: 0, freeRedeemed: (data.freeRedeemed || 0) + 1, lastRedeemAt: new Date().toISOString() })
-          .then(() => setStatus("card-status", "تم استبدال الكوب المجاني بنجاح 🎉", "ok"));
-      });
-    }
-
-    function logoutCustomer() {
-      try { localStorage.removeItem("koala_phone"); } catch (_) {}
-      currentPhone = null;
-      document.getElementById("loyalty-card").classList.add("hidden");
-      document.getElementById("login-card").classList.remove("hidden");
-    }
-
-    function unlockMerchant() {
-      if (document.getElementById("pin-input").value.trim() !== MERCHANT_PIN) {
-        setStatus("merchant-login-status", "رمز الدخول غير صحيح", "err");
-        return;
-      }
-      document.getElementById("merchant-login").classList.add("hidden");
-      document.getElementById("merchant-panel").classList.remove("hidden");
-      if (db) {
-        db.ref("orderCodes").on("value", (snap) => {
-          const values = Object.values(snap.val() || {});
-          const used = values.filter(v => v.used).length;
-          document.getElementById("stat-codes").textContent = values.length - used;
-          document.getElementById("stat-used").textContent = used;
-        });
-      }
-    }
-
-    function lockMerchant() {
-      document.getElementById("pin-input").value = "";
-      document.getElementById("merchant-panel").classList.add("hidden");
-      document.getElementById("merchant-login").classList.remove("hidden");
-    }
-
-    function generateOrderCode() {
-      if (!db) { setStatus("merchant-status", "قاعدة البيانات غير متاحة", "err"); return; }
-      const code = "KM-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-      const link = `${window.location.origin}${window.location.pathname}?code=${code}`;
-      db.ref("orderCodes/" + code).set({ createdAt: new Date().toISOString(), used: false }).then(() => {
-        document.getElementById("generated-code").textContent = code;
-        document.getElementById("generated-link").textContent = link;
-        const qrBox = document.getElementById("qr-container");
-        qrBox.innerHTML = "";
-        if (typeof QRCode !== "undefined") {
-          new QRCode(qrBox, { text: link, width: 190, height: 190, colorDark: "#2c3d28", colorLight: "#ffffff" });
-        }
-        document.getElementById("qr-result").classList.remove("hidden");
-        setStatus("merchant-status", `تم توليد الكود ${code} بنجاح ✅`, "ok");
-      }).catch(() => setStatus("merchant-status", "تعذر حفظ الكود في قاعدة البيانات", "err"));
-    }
-  </script>
-</body>
-</html>
+    .stamp.filled {
