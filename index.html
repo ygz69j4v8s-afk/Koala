@@ -48,7 +48,6 @@
       max-width: 440px;
     }
 
-    /* Header & Brand */
     .brand {
       text-align: center;
       margin-bottom: 16px;
@@ -105,7 +104,6 @@
       font-weight: 700;
     }
 
-    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -135,7 +133,6 @@
       box-shadow: 0 4px 12px rgba(63, 85, 57, 0.25);
     }
 
-    /* Card Container */
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -147,7 +144,6 @@
 
     .hidden { display: none !important; }
 
-    /* Inputs & Buttons */
     label {
       display: block;
       font-size: 13px;
@@ -215,7 +211,6 @@
       margin-top: 8px;
     }
 
-    /* Status pill */
     .status {
       margin-top: 12px;
       padding: 10px 12px;
@@ -229,7 +224,6 @@
     .status.ok { background: #e6f4ea; color: var(--success); }
     .status.err { background: #fdecea; color: var(--danger); }
 
-    /* Loyalty Card Visual */
     .loyalty-header {
       display: flex;
       justify-content: space-between;
@@ -278,3 +272,272 @@
     }
 
     .stamp.filled {
+      border: 2px solid var(--matcha);
+      background: linear-gradient(145deg, #e9f0e4, #d7e3d0);
+      color: var(--matcha-dark);
+      box-shadow: 0 6px 14px rgba(63, 85, 57, 0.14);
+    }
+
+    .stamp.gift {
+      border-color: var(--lavender);
+      background: var(--lavender-soft);
+      color: #6c5b92;
+    }
+
+    .stamp.gift.ready {
+      background: linear-gradient(145deg, #7c68aa, #5a4980);
+      color: #fff;
+      border-color: #5a4980;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--matcha-dark);
+      margin-bottom: 14px;
+    }
+
+    .qr-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1.5px solid var(--line);
+      text-align: center;
+    }
+
+    #qr-container {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .code-badge {
+      display: inline-block;
+      background: var(--matcha-soft);
+      color: var(--matcha-dark);
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 1px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      direction: ltr;
+    }
+
+    .qr-link {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 8px;
+      direction: ltr;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #faf8f4;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 20px;
+      color: var(--matcha-dark);
+    }
+
+    .stat-box small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .brand, .tabs, #customer-view, #merchant-login, .no-print { display: none !important; }
+      .card { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">
+      <div class="logo-badge">🐨</div>
+      <h1>KOALA MATCHA</h1>
+      <span class="brand-tag">اشترِ 5 أكواب واحصل على الـ 6 مجاناً ✦</span>
+    </div>
+
+    <div class="tabs no-print">
+      <button class="tab-btn active" id="tab-customer" onclick="switchTab('customer')">بطاقة العميل</button>
+      <button class="tab-btn" id="tab-merchant" onclick="switchTab('merchant')">لوحة التاجر</button>
+    </div>
+
+    <section id="customer-view">
+      <div class="card" id="login-card">
+        <label for="phone-input">رقم الجوال لفتح بطاقة الولاء</label>
+        <input type="tel" id="phone-input" placeholder="مثال: 05XXXXXXXX" inputmode="numeric" />
+        <button class="btn btn-primary" onclick="loadCustomerCard()">دخول / عرض بطاقتي</button>
+        <div class="status" id="login-status">جاهز</div>
+      </div>
+
+      <div class="card hidden" id="loyalty-card">
+        <div class="loyalty-header">
+          <div>
+            <div style="font-size:12px;color:var(--muted)">بطاقة ولاء</div>
+            <div style="font-weight:800;font-size:16px">KOALA MATCHA</div>
+          </div>
+          <div class="phone-chip" id="display-phone">05XXXXXXXX</div>
+        </div>
+
+        <div class="stamps-grid" id="stamps-grid"></div>
+        <div class="progress-text" id="progress-text"></div>
+
+        <button class="btn btn-lavender hidden" id="redeem-btn" onclick="redeemFreeDrink()">
+          🎉 استبدال الكوب الـ 6 المجاني الآن
+        </button>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)">
+          <label for="order-code-input">أدخل كود الطلب (أو امسح QR الكاشير)</label>
+          <input type="text" id="order-code-input" placeholder="KM-XXXXXX" style="text-transform:uppercase;direction:ltr;text-align:center" />
+          <button class="btn btn-primary" onclick="claimOrderStamp()">إضافة ختم الطلب</button>
+        </div>
+
+        <button class="btn btn-outline" onclick="logoutCustomer()">تبديل رقم الجوال</button>
+        <div class="status" id="card-status">جاهز</div>
+      </div>
+    </section>
+
+    <section id="merchant-view" class="hidden">
+      <div class="card" id="merchant-login">
+        <label for="pin-input">رمز دخول التاجر (PIN)</label>
+        <input type="password" id="pin-input" placeholder="••••" inputmode="numeric" />
+        <button class="btn btn-primary" onclick="unlockMerchant()">دخول لوحة التاجر</button>
+        <div class="status" id="merchant-login-status">مخصص لموظفي المتجر</div>
+      </div>
+
+      <div class="card hidden" id="merchant-panel">
+        <div class="mini-stats">
+          <div class="stat-box">
+            <strong id="stat-codes">0</strong>
+            <small>أكواد فعّالة</small>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-used">0</strong>
+            <small>أختام مستخدمة</small>
+          </div>
+        </div>
+
+        <button class="btn btn-primary no-print" onclick="generateOrderCode()">+ توليد باركود طلب جديد</button>
+
+        <div class="qr-result hidden" id="qr-result">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:6px">كود استخدام واحد للعميل</div>
+          <div class="code-badge" id="generated-code">KM-000000</div>
+          <div id="qr-container"></div>
+          <div class="qr-link" id="generated-link"></div>
+          <button class="btn btn-outline no-print" onclick="window.print()">طباعة الباركود</button>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)" class="no-print">
+          <label for="new-pin-input">تغيير رمز التاجر (PIN)</label>
+          <input type="password" id="new-pin-input" placeholder="رمز جديد (4 إلى 8 أرقام)" inputmode="numeric" />
+          <input type="password" id="confirm-pin-input" placeholder="تأكيد الرمز الجديد" inputmode="numeric" />
+          <button class="btn btn-lavender" onclick="updateMerchantPin()">حفظ الرمز الجديد</button>
+        </div>
+
+        <button class="btn btn-danger no-print" onclick="lockMerchant()">قفل لوحة التاجر</button>
+        <div class="status no-print" id="merchant-status">جاهز لتوليد الأكواد</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let db = null;
+    try {
+      const firebaseConfig = {
+        databaseURL: "https://koala-matca-default-rtdb.europe-west1.firebasedatabase.app/"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+    } catch (e) {
+      window.addEventListener("DOMContentLoaded", () => {
+        setStatus("login-status", "تنبيه تهيئة Firebase: " + e.message, "err");
+      });
+    }
+
+    const DEFAULT_MERCHANT_PIN = "1234";
+    let activeMerchantPin = DEFAULT_MERCHANT_PIN;
+    let currentPhone = null;
+    const scannedCode = new URLSearchParams(window.location.search).get("code");
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadMerchantPin();
+      try {
+        const savedPhone = localStorage.getItem("koala_phone");
+        if (scannedCode) {
+          document.getElementById("order-code-input").value = scannedCode.toUpperCase();
+        }
+        if (savedPhone) {
+          document.getElementById("phone-input").value = savedPhone;
+          loadCustomerCard();
+        }
+      } catch (_) {}
+    });
+
+    function loadMerchantPin(callback) {
+      if (!db) {
+        if (callback) callback(activeMerchantPin);
+        return;
+      }
+      db.ref("merchant/pin").on("value", (snap) => {
+        const val = snap.val();
+        activeMerchantPin = (typeof val === "string" && /^\d{4,8}$/.test(val.trim()))
+          ? val.trim()
+          : DEFAULT_MERCHANT_PIN;
+        if (callback) callback(activeMerchantPin);
+      }, () => {
+        if (callback) callback(activeMerchantPin);
+      });
+    }
+
+    function switchTab(tab) {
+      const isCust = tab === "customer";
+      document.getElementById("customer-view").classList.toggle("hidden", !isCust);
+      document.getElementById("merchant-view").classList.toggle("hidden", isCust);
+      document.getElementById("tab-customer").classList.toggle("active", isCust);
+      document.getElementById("tab-merchant").classList.toggle("active", !isCust);
+    }
+
+    function setStatus(id, msg, type = "") {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "status" + (type ? " " + type : "");
+    }
+
+    function normalizePhone(raw) {
+      return (raw || "").replace(/\D/g, "");
+    }
+
+    function loadCustomerCard() {
+      const phone = normalizePhone(document.getElementById("phone-input").value);
+      if (phone.length < 9) {
+        setStatus("login-status", "الرجاء إدخال رقم جوال صحيح", "err");
+        return;
+      }
+      currentPhone = phone;
+      try { localStorage.setItem("koala_phone", phone); } catch (_) {}
+      document.getElementById("display-phone").textContent = phone;
+      document
