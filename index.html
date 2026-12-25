@@ -1086,8 +1086,9 @@
           await ref.set({ name, phone: input, stamps: 0, totalRewards: 0, rewardCode: null, history: [], createdAt: new Date().toISOString() });
           showToast(`أهلاً بك يا ${name} في KOALA MATCHA! تم إنشاء بطاقتك بنجاح 🐨`, 'success');
         } else {
-          await ref.update({ name });
-          showToast(`أهلاً بعودتك يا ${name}! تم فتح بطاقتك`, 'success');
+          const existing = snap.val() || {};
+          const lockedName = existing.name || name;
+          showToast(`أهلاً بعودتك يا ${lockedName}! تم فتح بطاقتك`, 'success');
         }
 
         currentCustomerPhone = input;
