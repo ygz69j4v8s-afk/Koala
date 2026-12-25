@@ -5,99 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KOALA MATCHA | بطاقة الولاء الرقمية</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <!-- QR Code Generator (qrcodejs) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
-  <!-- QR Code Scanner (html5-qrcode) -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            cream: '#FAF7F2',
-            creamDark: '#F2ECE1',
-            matcha: '#4A5D3F',
-            matchaDark: '#3A4A31',
-            matchaLight: '#8CA37A',
-            matchaSoft: '#E8EFE3',
-            lavender: '#B5A8D5',
-            lavenderSoft: '#EFEBF8',
-            lavenderDark: '#6E5E96',
+            cream: '#FAF7F2', creamDark: '#F2ECE1', matcha: '#4A5D3F', matchaDark: '#3A4A31',
+            matchaLight: '#8CA37A', matchaSoft: '#E8EFE3', lavender: '#B5A8D5', lavenderSoft: '#EFEBF8', lavenderDark: '#6E5E96',
           },
-          fontFamily: {
-            cairo: ['Cairo', 'sans-serif'],
-          }
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] }
         }
       }
     };
   </script>
 
   <style>
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #FAF7F2;
-      background-image: radial-gradient(#E8E1D5 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: #2D3728;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    body { font-family: 'Cairo', sans-serif; background-color: #FAF7F2; background-image: radial-gradient(#E8E1D5 1px, transparent 1px); background-size: 20px 20px; color: #2D3728; -webkit-tap-highlight-color: transparent; }
     .fade-in { animation: fadeIn 0.3s ease-out forwards; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.5); opacity: 0; }
-      70% { transform: scale(1.12); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .stamp-pop { animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-
-    @keyframes softPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(140, 163, 122, 0.45); }
-      50% { box-shadow: 0 0 0 12px rgba(140, 163, 122, 0); }
-    }
-    .reward-pulse { animation: softPulse 2s infinite; }
-
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-thumb { background: #D3CBBF; border-radius: 99px; }
-
-    @media print {
-      body * { visibility: hidden; }
-      #printable-qr-area, #printable-qr-area * { visibility: visible; }
-      #printable-qr-area {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: white;
-        padding: 2rem;
-      }
-    }
-
-    #merchant-qr-container img, #merchant-qr-container canvas,
-    #reward-qr-container img, #reward-qr-container canvas {
-      margin: 0 auto;
-      border-radius: 12px;
-    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center pb-12">
@@ -106,19 +40,16 @@
 
   <header class="w-full max-w-md px-4 pt-5 pb-3 sticky top-0 z-30 bg-cream/90 backdrop-blur-md">
     <div class="bg-creamDark p-1.5 rounded-2xl flex items-center gap-1.5 shadow-inner border border-[#E5DDD0]">
-      <button id="tab-customer-btn" type="button" onclick="switchTab('customer')"
-        class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-white text-matcha shadow-sm">
+      <button id="tab-customer-btn" type="button" onclick="switchTab('customer')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-white text-matcha shadow-sm">
         <span>بطاقة العميل</span>
       </button>
-      <button id="tab-merchant-btn" type="button" onclick="switchTab('merchant')"
-        class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-[#6B7265] hover:text-matcha">
+      <button id="tab-merchant-btn" type="button" onclick="switchTab('merchant')" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-[#6B7265] hover:text-matcha">
         <span>لوحة التاجر</span>
       </button>
     </div>
   </header>
 
   <main class="w-full max-w-md px-4 flex-1">
-
     <div id="db-status" class="mb-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-matcha/70">
       <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
       <span id="db-status-text">جاري الاتصال بقاعدة البيانات...</span>
@@ -126,22 +57,8 @@
 
     <section id="view-customer" class="fade-in">
       <div id="customer-login-card" class="bg-white rounded-[28px] p-6 shadow-[0_10px_35px_-10px_rgba(74,93,63,0.12)] border border-[#ECE6DB] text-center">
-        <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-lavenderSoft border-4 border-white shadow-md flex items-center justify-center relative">
-          <svg viewBox="0 0 100 100" class="w-14 h-14">
-            <circle cx="22" cy="30" r="16" fill="#9CA3AF"/>
-            <circle cx="22" cy="30" r="9" fill="#E5E7EB"/>
-            <circle cx="78" cy="30" r="16" fill="#9CA3AF"/>
-            <circle cx="78" cy="30" r="9" fill="#E5E7EB"/>
-            <ellipse cx="50" cy="54" rx="34" ry="30" fill="#A3A8B2"/>
-            <circle cx="29" cy="60" r="5" fill="#F9A8D4" opacity="0.5"/>
-            <circle cx="71" cy="60" r="5" fill="#F9A8D4" opacity="0.5"/>
-            <circle cx="37" cy="48" r="4.5" fill="#1F2937"/>
-            <circle cx="35.5" cy="46.5" r="1.5" fill="#FFF"/>
-            <circle cx="63" cy="48" r="4.5" fill="#1F2937"/>
-            <circle cx="61.5" cy="46.5" r="1.5" fill="#FFF"/>
-            <ellipse cx="50" cy="56" rx="7" ry="10" fill="#374151"/>
-            <path d="M 45 70 Q 50 74 55 70" stroke="#374151" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          </svg>
+        <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-lavenderSoft border-4 border-white shadow-md flex items-center justify-center">
+          <span class="text-4xl">🐨</span>
         </div>
 
         <h1 class="text-2xl font-black tracking-wider text-matcha">KOALA MATCHA</h1>
@@ -150,11 +67,6 @@
         <div class="inline-block mt-3 px-4 py-1.5 rounded-full bg-lavenderSoft text-lavenderDark text-xs font-bold">
           بطاقة الولاء الرقمية
         </div>
-
-        <h2 class="text-lg font-extrabold text-[#2D3728] mt-5">🍵 كل كوب يقرّبك للمجاني</h2>
-        <p class="text-sm text-[#6B7265] font-medium mt-1">
-          اجمع <span class="font-bold text-matcha">5 أختام</span>، والسادس علينا!
-        </p>
 
         <div class="mt-5 bg-matchaSoft/80 border border-matchaLight/30 rounded-2xl p-4">
           <div class="font-extrabold text-matcha text-sm flex items-center justify-center gap-1.5">
@@ -166,113 +78,64 @@
         <form id="customer-login-form" class="mt-6 text-right">
           <label for="customer-name-input" class="block text-xs font-bold text-[#4A5D3F] mb-2 pr-1">اسمك الكريم</label>
           <input id="customer-name-input" type="text" placeholder="مثال: سارة أو محمد" maxlength="30"
-            class="w-full px-4 py-3 mb-3 rounded-2xl bg-cream border border-[#DFD8CA] text-center text-base font-bold text-matcha placeholder:text-[#B5AEA1] focus:outline-none focus:ring-2 focus:ring-lavender focus:border-lavender transition-all"
-            required />
+            class="w-full px-4 py-3 mb-3 rounded-2xl bg-cream border border-[#DFD8CA] text-center text-base font-bold text-matcha focus:outline-none focus:ring-2 focus:ring-lavender" required />
+
           <label for="customer-phone-input" class="block text-xs font-bold text-[#4A5D3F] mb-2 pr-1">رقم جوالك لبدء أو فتح بطاقة الولاء</label>
           <input id="customer-phone-input" type="tel" inputmode="numeric" dir="ltr" placeholder="05XXXXXXXX" maxlength="10"
-            class="w-full px-4 py-3.5 rounded-2xl bg-cream border border-[#DFD8CA] text-center text-lg font-bold tracking-widest text-matcha placeholder:text-[#B5AEA1] focus:outline-none focus:ring-2 focus:ring-lavender focus:border-lavender transition-all"
-            required />
+            class="w-full px-4 py-3.5 rounded-2xl bg-cream border border-[#DFD8CA] text-center text-lg font-bold tracking-widest text-matcha focus:outline-none focus:ring-2 focus:ring-lavender" required />
+
+          <div id="recaptcha-container" class="mt-3 flex justify-center"></div>
+
+          <div id="otp-verification-box" class="hidden mt-3 p-3 rounded-2xl bg-lavenderSoft/70 border border-lavender/50 space-y-2">
+            <p id="otp-helper-text" class="text-[11px] font-bold text-lavenderDark text-center">تم إرسال رمز SMS إلى جوالك، أدخله هنا</p>
+            <div class="flex gap-2">
+              <input id="otp-code-input" type="text" inputmode="numeric" dir="ltr" maxlength="6" placeholder="000000"
+                class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-white border border-[#DFD8CA] text-center font-mono font-black text-base tracking-[0.25em] text-matcha focus:outline-none focus:ring-2 focus:ring-lavender" />
+              <button type="button" id="btn-verify-otp" onclick="verifySmsOtp()"
+                class="px-4 py-2.5 rounded-xl bg-lavenderDark text-white font-bold text-xs whitespace-nowrap">تأكيد</button>
+            </div>
+            <div class="text-right text-[11px] font-bold">
+              <button type="button" onclick="sendSmsOtp()" class="text-matcha underline">إعادة إرسال SMS</button>
+            </div>
+          </div>
+
           <button type="submit" id="btn-login-submit"
             class="w-full mt-3 py-3.5 rounded-2xl bg-matcha hover:bg-matchaDark active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-matcha/20 transition-all">
-            إنشاء بطاقتي / دخول
+            إرسال رمز SMS / دخول
           </button>
         </form>
 
-        <p class="text-[11px] text-[#8B9384] mt-5 leading-relaxed">
-          احتفظ ببطاقتك. الأختام تُضاف عند استخدام رمز طلب صالح لمرة واحدة فقط.
-        </p>
-        <p class="text-[10px] font-bold tracking-[0.18em] text-[#B5AEA1] mt-3 uppercase">Made with Matcha &amp; Love</p>
+        <div id="rating-box" class="mt-5 pt-4 border-t border-[#EFEAE0]">
+          <p class="text-xs font-extrabold text-matcha">قيّم تجربتك مع KOALA MATCHA</p>
+          <div id="rating-stars" class="mt-2 flex items-center justify-center gap-1.5" role="group" aria-label="تقييم بالنجوم">
+            <button type="button" data-star="1" onclick="submitRating(1)" class="rating-star text-2xl text-[#D3CBBF]">★</button>
+            <button type="button" data-star="2" onclick="submitRating(2)" class="rating-star text-2xl text-[#D3CBBF]">★</button>
+            <button type="button" data-star="3" onclick="submitRating(3)" class="rating-star text-2xl text-[#D3CBBF]">★</button>
+            <button type="button" data-star="4" onclick="submitRating(4)" class="rating-star text-2xl text-[#D3CBBF]">★</button>
+            <button type="button" data-star="5" onclick="submitRating(5)" class="rating-star text-2xl text-[#D3CBBF]">★</button>
+          </div>
+          <p id="rating-summary" class="mt-1.5 text-[11px] font-bold text-[#6B7265]">0.0 من 5 (0 تقييم)</p>
+        </div>
       </div>
 
       <div id="customer-dashboard" class="hidden space-y-4">
-        <div class="bg-white rounded-[28px] overflow-hidden shadow-[0_12px_35px_-10px_rgba(74,93,63,0.14)] border border-[#ECE6DB]">
-          <div class="bg-gradient-to-l from-lavender to-[#A596CC] px-5 pt-5 pb-4 text-white relative">
+        <div class="bg-white rounded-[28px] overflow-hidden shadow-sm border border-[#ECE6DB]">
+          <div class="bg-gradient-to-l from-lavender to-[#A596CC] px-5 pt-5 pb-4 text-white">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-full bg-white/95 flex items-center justify-center shadow-sm">
-                  <span class="text-2xl leading-none">🐨</span>
-                </div>
-                <div>
-                  <h2 class="font-black text-base tracking-wide leading-tight">KOALA MATCHA</h2>
-                  <p class="text-[11px] text-white/95 font-bold" id="display-customer-name">أهلاً بك</p>
-                  <p class="text-[10px] text-white/80 font-semibold" dir="ltr" id="display-customer-phone">05XXXXXXXX</p>
-                </div>
+              <div>
+                <h2 class="font-black text-base">KOALA MATCHA</h2>
+                <p class="text-[11px] font-bold" id="display-customer-name">أهلاً بك</p>
+                <p class="text-[10px] opacity-85" dir="ltr" id="display-customer-phone">05XXXXXXXX</p>
               </div>
-              <button type="button" onclick="logoutCustomer()"
-                class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] font-bold backdrop-blur-sm transition-all">
-                تبديل الرقم
-              </button>
+              <button type="button" onclick="logoutCustomer()" class="px-3 py-1.5 rounded-xl bg-white/20 text-[11px] font-bold">خروج</button>
             </div>
-            <div class="mt-3 flex items-center justify-between bg-white/15 rounded-xl px-3.5 py-2 backdrop-blur-sm">
+            <div class="mt-3 flex items-center justify-between bg-white/15 rounded-xl px-3.5 py-2">
               <span class="text-xs font-bold">رصيد أختامك الحالي</span>
               <span class="text-sm font-black" id="display-stamp-count">0 / 5</span>
             </div>
           </div>
-
-          <div class="p-5">
-            <p class="text-center text-xs font-bold text-[#6B7265] mb-4">
-              اجمع 5 مشروبات واحصل على مشروب مجاني من اختيارك (شامل الإضافات) 💜
-            </p>
-            <div id="stamps-grid" class="grid grid-cols-3 gap-3"></div>
-
-            <div id="reward-unlocked-box" class="hidden mt-5 bg-matchaSoft border-2 border-matchaLight rounded-2xl p-4 text-center reward-pulse">
-              <div class="text-2xl mb-1">🎉👑</div>
-              <h3 class="text-base font-black text-matcha">مبروك! مشروبك المجاني جاهز</h3>
-              <p class="text-xs text-[#4A5D3F] font-medium mt-1">اعرض هذا الباركود أو الرمز للباريستا للاستبدال</p>
-              <div class="mt-3 bg-white p-3 rounded-2xl inline-block shadow-sm border border-[#E5DDD0]">
-                <div id="reward-qr-container" class="flex justify-center"></div>
-                <p id="reward-code-text" class="mt-2 font-mono font-black text-sm tracking-widest text-matcha" dir="ltr">RW-0000</p>
-              </div>
-              <p class="text-[10px] text-[#6B7265] mt-2 font-semibold">عند الاستبدال سيتم تصفير البطاقة لتبدأ من جديد 💚</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-[24px] p-5 shadow-sm border border-[#ECE6DB]">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-extrabold text-sm text-matcha flex items-center gap-1.5">
-              <span>✨</span><span>إضافة ختم جديد</span>
-            </h3>
-            <span class="text-[11px] font-bold text-lavenderDark bg-lavenderSoft px-2.5 py-0.5 rounded-full">صالح لمرة واحدة</span>
-          </div>
-
-          <form id="redeem-code-form" class="flex gap-2">
-            <input id="order-code-input" type="text" dir="ltr" placeholder="أدخل رمز الطلب (KM-...)"
-              class="flex-1 min-w-0 px-3.5 py-3 rounded-xl bg-cream border border-[#DFD8CA] text-center font-mono font-bold text-sm uppercase text-matcha placeholder:font-cairo placeholder:font-medium placeholder:text-[#A9A295] focus:outline-none focus:ring-2 focus:ring-lavender" />
-            <button type="submit" id="btn-redeem-code"
-              class="px-4 py-3 rounded-xl bg-matcha hover:bg-matchaDark active:scale-95 text-white font-bold text-sm whitespace-nowrap transition-all shadow-md shadow-matcha/15">
-              تفعيل الختم
-            </button>
-          </form>
-
-          <div class="flex items-center gap-3 my-3">
-            <div class="flex-1 h-px bg-[#ECE6DB]"></div>
-            <span class="text-[11px] font-bold text-[#A9A295]">أو</span>
-            <div class="flex-1 h-px bg-[#ECE6DB]"></div>
-          </div>
-
-          <button type="button" id="btn-toggle-scanner" onclick="toggleQRScanner()"
-            class="w-full py-3 rounded-xl bg-lavenderSoft hover:bg-[#E4DCF5] text-lavenderDark font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span id="scanner-btn-label">مسح الباركود بالكاميرا</span>
-          </button>
-
-          <div id="qr-reader-wrapper" class="hidden mt-3 rounded-2xl overflow-hidden border-2 border-lavender bg-black">
-            <div id="qr-reader" class="w-full"></div>
-          </div>
-          <p id="scanner-error" class="hidden mt-2 text-xs text-red-600 font-semibold text-center"></p>
-        </div>
-
-        <div class="bg-white rounded-[24px] p-5 shadow-sm border border-[#ECE6DB]">
-          <h3 class="font-extrabold text-sm text-matcha mb-3 flex items-center justify-between">
-            <span>سجل الأختام والمكافآت</span>
-            <span id="customer-total-rewards" class="text-[11px] font-bold bg-matchaSoft text-matcha px-2.5 py-0.5 rounded-full">0 مكافأة</span>
-          </h3>
-          <div id="customer-history-list" class="space-y-2 max-h-60 overflow-y-auto pr-0.5">
-            <p class="text-xs text-[#9B9486] text-center py-4">لا توجد حركات بعد. اشترِ أول كوب ماتشا لك! 🍵</p>
+          <div class="p-5 text-center">
+            <span class="text-xs font-bold bg-matchaSoft text-matcha px-3 py-1 rounded-full" id="customer-total-rewards">0 مكافأة</span>
           </div>
         </div>
       </div>
@@ -280,690 +143,235 @@
 
     <section id="view-merchant" class="hidden fade-in">
       <div id="merchant-pin-screen" class="bg-white rounded-[28px] p-6 shadow-sm border border-[#ECE6DB] text-center">
-        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-lavenderSoft text-lavenderDark flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
         <h2 class="text-lg font-black text-matcha">دخول التاجر / الباريستا</h2>
-        <p class="text-xs text-[#6B7265] mt-1">أدخل رمز الحماية (PIN) للوصول إلى لوحة التحكم</p>
-
         <form id="merchant-pin-form" class="mt-5 max-w-[220px] mx-auto">
           <input id="merchant-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
-            class="w-full px-4 py-3 rounded-2xl bg-cream border border-[#DFD8CA] text-center text-2xl font-black tracking-[0.5em] text-matcha focus:outline-none focus:ring-2 focus:ring-lavender" />
-          <button type="submit"
-            class="w-full mt-3 py-3 rounded-2xl bg-matcha hover:bg-matchaDark text-white font-bold text-sm shadow-md shadow-matcha/15 transition-all">
-            دخول للوحة التاجر
-          </button>
+            class="w-full px-4 py-3 rounded-2xl bg-cream border border-[#DFD8CA] text-center text-2xl font-black tracking-[0.5em] text-matcha" />
+          <button type="submit" class="w-full mt-3 py-3 rounded-2xl bg-matcha text-white font-bold text-sm">دخول للوحة التاجر</button>
         </form>
-        <p class="text-[11px] text-[#9B9486] mt-4">الرمز الافتراضي: <span class="font-mono font-bold text-matcha">9614</span> (يمكنك تغييره من الداخل)</p>
       </div>
 
       <div id="merchant-dashboard" class="hidden space-y-4">
         <div class="flex items-center justify-between px-1">
-          <div>
-            <h2 class="font-black text-base text-matcha">لوحة تحكم الباريستا 🐨</h2>
-            <p class="text-[11px] text-[#6B7265]">إدارة باركود الطلبات والمكافآت</p>
-          </div>
-          <button type="button" onclick="lockMerchant()"
-            class="px-3 py-1.5 rounded-xl bg-white border border-[#E5DDD0] text-xs font-bold text-[#6B7265] hover:text-matcha transition-all">
-            قفل اللوحة
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-white rounded-2xl p-3.5 border border-[#ECE6DB] shadow-sm">
-            <p class="text-[11px] font-bold text-[#8B9384]">إجمالي العملاء</p>
-            <p id="stat-customers" class="text-2xl font-black text-matcha mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 border border-[#ECE6DB] shadow-sm">
-            <p class="text-[11px] font-bold text-[#8B9384]">الأختام الممنوحة</p>
-            <p id="stat-stamps" class="text-2xl font-black text-lavenderDark mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 border border-[#ECE6DB] shadow-sm">
-            <p class="text-[11px] font-bold text-[#8B9384]">رموز متاحة الآن</p>
-            <p id="stat-available-codes" class="text-2xl font-black text-emerald-600 mt-0.5">0</p>
-          </div>
-          <div class="bg-white rounded-2xl p-3.5 border border-[#ECE6DB] shadow-sm">
-            <p class="text-[11px] font-bold text-[#8B9384]">المكافآت المصروفة</p>
-            <p id="stat-rewards" class="text-2xl font-black text-amber-600 mt-0.5">0</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-[24px] p-5 border border-[#ECE6DB] shadow-sm text-center">
-          <h3 class="font-extrabold text-sm text-matcha mb-1">توليد باركود طلب جديد</h3>
-          <p class="text-[11px] text-[#6B7265] mb-4">كل رمز يعمل مرة واحدة فقط ولا يمكن إعادة استخدامه</p>
-
-          <button type="button" id="btn-generate-qr" onclick="generateNewOrderCode()"
-            class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-matcha to-matchaLight hover:opacity-95 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-matcha/20 flex items-center justify-center gap-2 transition-all">
-            <span>+</span><span>توليد باركود طلب جديد (QR)</span>
-          </button>
-
-          <div id="merchant-qr-result" class="hidden mt-5 pt-5 border-t border-[#F0EAE0]">
-            <div id="printable-qr-area" class="bg-cream rounded-2xl p-4 border border-[#E5DDD0] inline-block w-full">
-              <p class="text-xs font-black text-matcha tracking-wider mb-1">KOALA MATCHA</p>
-              <p class="text-[10px] text-[#6B7265] font-semibold mb-3">امسح الباركود لإضافة ختم لبطاقة الولاء</p>
-              <div id="merchant-qr-container" class="bg-white p-3 rounded-2xl inline-block shadow-sm"></div>
-              <p id="merchant-generated-code" class="mt-3 font-mono text-xl font-black tracking-widest text-matcha" dir="ltr">KM-000000</p>
-              <p class="text-[10px] text-emerald-700 font-bold mt-1 bg-emerald-50 inline-block px-2.5 py-0.5 rounded-full">● متاح للاستخدام مرة واحدة</p>
-            </div>
-            <div class="grid grid-cols-2 gap-2 mt-3">
-              <button type="button" onclick="copyGeneratedCode()"
-                class="py-2.5 rounded-xl bg-lavenderSoft text-lavenderDark font-bold text-xs hover:bg-[#E4DCF5] transition-all">نسخ الرمز</button>
-              <button type="button" onclick="window.print()"
-                class="py-2.5 rounded-xl bg-creamDark text-matcha font-bold text-xs hover:bg-[#E5DDD0] transition-all">طباعة الباركود</button>
-            </div>
-          </div>
+          <h2 class="font-black text-base text-matcha">لوحة تحكم الباريستا 🐨</h2>
+          <button type="button" onclick="lockMerchant()" class="px-3 py-1.5 rounded-xl bg-white border text-xs font-bold">قفل</button>
         </div>
 
         <div class="bg-white rounded-[24px] p-5 border border-[#ECE6DB] shadow-sm">
-          <h3 class="font-extrabold text-sm text-matcha mb-1 flex items-center gap-1.5">
-            <span>👑</span><span>استبدال مكافأة مجانية</span>
-          </h3>
-          <p class="text-[11px] text-[#6B7265] mb-3">أدخل رقم جوال العميل أو رمز المكافأة (RW-XXXX) لصرف الكوب المجاني وتصفير البطاقة</p>
-          <form id="merchant-redeem-reward-form" class="flex gap-2">
-            <input id="merchant-reward-input" type="text" dir="ltr" placeholder="05XXXXXXXX أو RW-..."
-              class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-cream border border-[#DFD8CA] text-center font-mono font-bold text-xs text-matcha focus:outline-none focus:ring-2 focus:ring-lavender" />
-            <button type="submit"
-              class="px-4 py-2.5 rounded-xl bg-lavenderDark hover:opacity-90 text-white font-bold text-xs whitespace-nowrap transition-all">صرف المكافأة</button>
-          </form>
-        </div>
-
-        <div class="bg-white rounded-[24px] p-5 border border-[#ECE6DB] shadow-sm">
-          <h3 class="font-extrabold text-sm text-matcha mb-1 flex items-center gap-1.5">
-            <span>🔐</span><span>تغيير رمز التاجر (PIN)</span>
-          </h3>
-          <p class="text-[11px] text-[#6B7265] mb-3">يتحدّث الرمز فوراً على جميع الأجهزة المرتبطة بقاعدة البيانات</p>
-          <form id="change-pin-form" class="space-y-2.5">
-            <input id="new-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="الرمز الجديد (4 إلى 8 أرقام)"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-[#DFD8CA] text-center font-bold text-sm text-matcha focus:outline-none focus:ring-2 focus:ring-lavender" />
-            <input id="confirm-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="تأكيد الرمز الجديد"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-[#DFD8CA] text-center font-bold text-sm text-matcha focus:outline-none focus:ring-2 focus:ring-lavender" />
-            <button type="submit"
-              class="w-full py-2.5 rounded-xl bg-matcha hover:bg-matchaDark text-white font-bold text-xs transition-all">حفظ الرمز الجديد وتفعيله</button>
+          <h3 class="font-extrabold text-sm text-matcha mb-2">🎯 التحكم بعدد مرات التحدي</h3>
+          <form id="change-stamps-required-form" class="flex gap-2">
+            <input id="stamps-required-input" type="number" min="1" max="20" value="5"
+              class="flex-1 px-3 py-2.5 rounded-xl bg-cream border text-center font-bold text-sm text-matcha" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-matcha text-white font-bold text-xs">حفظ</button>
           </form>
         </div>
 
         <div class="bg-white rounded-[24px] p-5 border border-[#ECE6DB] shadow-sm">
           <h3 class="font-extrabold text-sm text-matcha mb-3 flex items-center justify-between">
-            <span>أحدث رموز الطلبات</span>
-            <span class="text-[10px] text-[#8B9384] font-semibold">تحديث فوري</span>
+            <span>تقييمات العملاء</span>
+            <span id="merchant-ratings-badge" class="text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full font-bold">0.0 ⭐ (0)</span>
           </h3>
-          <div id="merchant-codes-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
-            <p class="text-xs text-[#9B9486] text-center py-4">لم يتم توليد رموز بعد.</p>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-[24px] p-5 border border-[#ECE6DB] shadow-sm">
-          <h3 class="font-extrabold text-sm text-matcha mb-3 flex items-center justify-between">
-            <span>العملاء الذين فعّلوا الأكواد</span>
-            <span class="text-[10px] text-lavenderDark bg-lavenderSoft px-2 py-0.5 rounded-full font-bold">كم باقي لكل عميل</span>
-          </h3>
-          <div id="merchant-customers-list" class="space-y-2 max-h-80 overflow-y-auto pr-0.5">
-            <p class="text-xs text-[#9B9486] text-center py-4">لا يوجد عملاء بعد.</p>
-          </div>
+          <div id="merchant-ratings-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
       </div>
     </section>
   </main>
 
   <script>
-    let db = null;
-    const DEFAULT_MERCHANT_PIN = "9614";
-    const STAMPS_REQUIRED = 5;
-    let activeMerchantPin = DEFAULT_MERCHANT_PIN;
+    let auth = null, db = null, recaptchaVerifier = null, confirmationResult = null;
+    const DEFAULT_MERCHANT_PIN = "9614", DEFAULT_STAMPS_REQUIRED = 5;
+    let activeMerchantPin = DEFAULT_MERCHANT_PIN, stampsRequired = DEFAULT_STAMPS_REQUIRED;
+    let ratingsCache = {}, allCustomersCache = {}, pendingProfile = null, currentCustomerPhone = null;
 
-    let currentCustomerPhone = null;
-    let currentCustomerRef = null;
-    let html5QrCode = null;
-    let isScannerRunning = false;
-    let lastGeneratedCode = null;
-    let allCustomersCache = {};
-    let pendingAutoCode = null;
-    let dbConnectedOnce = false;
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
       const el = document.createElement('div');
-      const styles = {
-        success: 'bg-matcha text-white border-matchaLight',
-        error: 'bg-red-600 text-white border-red-400',
-        info: 'bg-white text-matcha border-lavender',
-      };
-      el.className = `px-4 py-3 rounded-2xl shadow-xl border text-sm font-bold text-center fade-in pointer-events-auto ${styles[type] || styles.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.3s ease';
-        setTimeout(() => el.remove(), 300);
-      }, 3600);
-    }
-
-    function setDbStatus(connected, text) {
-      const dot = document.getElementById('db-status-dot');
-      const label = document.getElementById('db-status-text');
-      if (!dot || !label) return;
-      if (connected) {
-        dbConnectedOnce = true;
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        label.textContent = text || 'متصل ومؤمّن — قاعدة بيانات حقيقية';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-red-500';
-        label.textContent = text || 'تعذر الاتصال بقاعدة البيانات';
-      }
-    }
-
-    function initFirebaseConnection() {
-      try {
-        if (typeof firebase === 'undefined') {
-          throw new Error('مكتبة Firebase لم يتم تحميلها');
-        }
-        const firebaseConfig = {
-          apiKey: "AIzaSyATH6AIfEMgTWWXcj5Ja9l8Ajq3n5IQnpc",
-          authDomain: "koala-matca.firebaseapp.com",
-          databaseURL: "https://koala-matca-default-rtdb.europe-west1.firebasedatabase.app",
-          projectId: "koala-matca",
-          storageBucket: "koala-matca.firebasestorage.app",
-          messagingSenderId: "720954453280",
-          appId: "1:720954453280:web:8ec4a34352a47415253b45",
-          measurementId: "G-DQ2F82350Q"
-        };
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        db = firebase.database();
-
-        db.ref('.info/connected').on('value', (snap) => {
-          if (snap.val() === true) {
-            setDbStatus(true, 'متصل ومؤمّن — قاعدة بيانات حقيقية');
-          } else if (!dbConnectedOnce) {
-            setDbStatus(false, 'غير متصل بقاعدة البيانات');
-          }
-        });
-
-        db.ref('merchant/pin').on('value', (snap) => {
-          setDbStatus(true, 'متصل ومؤمّن — قاعدة بيانات حقيقية');
-          const val = snap.val();
-          activeMerchantPin = (typeof val === 'string' && /^\d{4,8}$/.test(val.trim()))
-            ? val.trim()
-            : DEFAULT_MERCHANT_PIN;
-        }, (err) => {
-          console.error('PIN read error:', err);
-          activeMerchantPin = DEFAULT_MERCHANT_PIN;
-          setDbStatus(false, 'قاعدة البيانات مرفوضة (تحقق من Rules)');
-        });
-
-        setTimeout(() => {
-          if (!dbConnectedOnce) {
-            setDbStatus(false, 'تعذر إتمام الاتصال بقاعدة البيانات (تحقق من الشبكة أو Rules)');
-          }
-        }, 4000);
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        setDbStatus(false, 'خطأ: ' + (err.message || 'تعذر الاتصال'));
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initFirebaseConnection();
-    });
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const codeParam = urlParams.get('code');
-    if (codeParam) {
-      pendingAutoCode = codeParam.trim().toUpperCase();
-      document.getElementById('order-code-input').value = pendingAutoCode;
-      showToast(`تم قراءة رمز الطلب (${pendingAutoCode})! سجّل دخولك لتفعيل الختم`, 'info');
+      const cls = type === 'success' ? 'bg-matcha text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-white text-matcha border border-lavender';
+      el.className = `px-4 py-3 rounded-2xl shadow-xl text-sm font-bold text-center fade-in ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
     }
 
     function switchTab(tab) {
-      const custView = document.getElementById('view-customer');
-      const merchView = document.getElementById('view-merchant');
-      const custBtn = document.getElementById('tab-customer-btn');
-      const merchBtn = document.getElementById('tab-merchant-btn');
+      document.getElementById('view-customer').classList.toggle('hidden', tab !== 'customer');
+      document.getElementById('view-merchant').classList.toggle('hidden', tab === 'customer');
+    }
 
-      if (isScannerRunning && tab !== 'customer') stopQRScanner();
+    window.addEventListener('DOMContentLoaded', () => {
+      const firebaseConfig = {
+        apiKey: "AIzaSyATH6AIfEMgTWWXcj5Ja9l8Ajq3n5IQnpc",
+        authDomain: "koala-matca.firebaseapp.com",
+        databaseURL: "https://koala-matca-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "koala-matca",
+        storageBucket: "koala-matca.firebasestorage.app",
+        messagingSenderId: "720954453280",
+        appId: "1:720954453280:web:8ec4a34352a47415253b45",
+        measurementId: "G-DQ2F82350Q"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.database();
 
-      if (tab === 'customer') {
-        custView.classList.remove('hidden');
-        merchView.classList.add('hidden');
-        custBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-white text-matcha shadow-sm';
-        merchBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-[#6B7265] hover:text-matcha';
-      } else {
-        custView.classList.add('hidden');
-        merchView.classList.remove('hidden');
-        merchBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-white text-matcha shadow-sm';
-        custBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 text-[#6B7265] hover:text-matcha';
+      db.ref('.info/connected').on('value', (s) => {
+        const ok = s.val() === true;
+        document.getElementById('db-status-dot').className = ok ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-400';
+        document.getElementById('db-status-text').textContent = ok ? 'متصل — قاعدة بيانات حقيقية' : 'جاري الاتصال...';
+      });
+      db.ref('merchant/pin').on('value', (s) => { if (/^\d{4,8}$/.test(String(s.val() || ''))) activeMerchantPin = String(s.val()); });
+      db.ref('merchant/stampsRequired').on('value', (s) => {
+        const n = parseInt(s.val(), 10);
+        if (!isNaN(n) && n >= 1 && n <= 20) { stampsRequired = n; document.getElementById('stamps-required-input').value = n; }
+      });
+      db.ref('customers').on('value', (s) => { allCustomersCache = s.val() || {}; renderRatings(); });
+      db.ref('ratings').on('value', (s) => { ratingsCache = s.val() || {}; renderRatings(); });
+    });
+
+    function ensureRecaptcha() {
+      const container = document.getElementById('recaptcha-container');
+      if (!container) throw new Error('recaptcha-container-missing');
+
+      if (recaptchaVerifier && typeof recaptchaVerifier.clear === 'function') {
+        try {
+          recaptchaVerifier.clear();
+        } catch (_) {}
+        recaptchaVerifier = null;
       }
+      container.innerHTML = '';
+
+      recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+        size: 'normal',
+        'expired-callback': () => {
+          showToast('انتهت صلاحية التحقق البشري، أعد المحاولة', 'info');
+        }
+      });
     }
 
-    function generateRandomCode(prefix = 'KM', length = 6) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let result = '';
-      for (let i = 0; i < length; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
-      return `${prefix}-${result}`;
-    }
-
-    function formatArabicTime(ts) {
-      if (!ts) return 'الآن';
-      const date = new Date(ts);
+    async function sendSmsOtp() {
+      if (!pendingProfile) return;
+      const e164 = '+966' + pendingProfile.phone.slice(1);
+      const btn = document.getElementById('btn-login-submit');
+      btn.disabled = true;
       try {
-        return date.toLocaleString('ar-SA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      } catch {
-        return date.toLocaleDateString();
+        if (window.location.protocol === 'blob:' || window.self !== window.top) {
+          throw new Error('IFRAME_OR_BLOB_CONTEXT');
+        }
+        ensureRecaptcha();
+        await recaptchaVerifier.render();
+        confirmationResult = await auth.signInWithPhoneNumber(e164, recaptchaVerifier);
+        document.getElementById('otp-verification-box').classList.remove('hidden');
+        document.getElementById('otp-helper-text').textContent = `تم إرسال رمز SMS إلى ${pendingProfile.phone}`;
+        showToast('تم إرسال رمز التحقق عبر SMS', 'success');
+      } catch (err) {
+        if (recaptchaVerifier && typeof recaptchaVerifier.clear === 'function') {
+          try { recaptchaVerifier.clear(); } catch (_) {}
+          recaptchaVerifier = null;
+        }
+        if (err && err.message === 'IFRAME_OR_BLOB_CONTEXT') {
+          showToast('إرسال SMS عبر reCAPTCHA لا يعمل داخل المعاينة المضمّنة؛ افتح الرابط المباشر على GitHub Pages', 'error');
+        } else {
+          console.warn('Phone Auth error:', err?.code || err?.message || err);
+          showToast('تعذر إرسال SMS (auth/internal-error). تأكد من تفعيل Phone Auth وإضافة النطاق في Authorized domains', 'error');
+        }
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    function getMatchaCupSVG(filled = false) {
-      if (filled) {
-        return `<svg viewBox="0 0 64 64" class="w-11 h-11 drop-shadow-sm">
-          <rect x="33" y="6" width="5" height="18" rx="2" fill="#4A5D3F" transform="rotate(14 35 15)"/>
-          <path d="M16 24 C16 14 48 14 48 24 Z" fill="#FFFFFF" stroke="#4A5D3F" stroke-width="2.2"/>
-          <rect x="13" y="23" width="38" height="5" rx="2.5" fill="#4A5D3F"/>
-          <path d="M17 28 L47 28 L42 56 Q41.5 59 38.5 59 L25.5 59 Q22.5 59 22 56 Z" fill="#8CA37A" stroke="#4A5D3F" stroke-width="2.2"/>
-          <circle cx="26" cy="40" r="3.5" fill="#A3A8B2"/>
-          <circle cx="38" cy="40" r="3.5" fill="#A3A8B2"/>
-          <circle cx="32" cy="44" r="6.5" fill="#C2C6CE"/>
-          <circle cx="29.5" cy="43" r="1" fill="#1F2937"/>
-          <circle cx="34.5" cy="43" r="1" fill="#1F2937"/>
-          <ellipse cx="32" cy="45.2" rx="1.4" ry="2" fill="#374151"/>
-        </svg>`;
+    async function verifySmsOtp() {
+      const code = document.getElementById('otp-code-input').value.trim();
+      if (!confirmationResult || code.length < 6) return showToast('أدخل رمز SMS المكون من 6 أرقام', 'error');
+      try {
+        await confirmationResult.confirm(code);
+        const { name, phone } = pendingProfile;
+        const ref = db.ref('customers/' + phone);
+        const snap = await ref.once('value');
+        if (!snap.exists()) await ref.set({ name, phone, stamps: 0, totalRewards: 0, history: [] });
+        else await ref.update({ name });
+        currentCustomerPhone = phone;
+        document.getElementById('customer-login-card').classList.add('hidden');
+        document.getElementById('customer-dashboard').classList.remove('hidden');
+        document.getElementById('display-customer-name').textContent = `أهلاً ${name} 💚`;
+        document.getElementById('display-customer-phone').textContent = phone;
+        ref.on('value', (s) => {
+          if (!s.exists()) return;
+          const d = s.val();
+          document.getElementById('display-stamp-count').textContent = `${Math.min(d.stamps || 0, stampsRequired)} / ${stampsRequired}`;
+          document.getElementById('customer-total-rewards').textContent = `${d.totalRewards || 0} مكافأة`;
+        });
+      } catch (err) {
+        showToast('رمز SMS غير صحيح أو منتهي', 'error');
       }
-      return `<svg viewBox="0 0 64 64" class="w-10 h-10 opacity-35">
-        <rect x="33" y="6" width="5" height="18" rx="2" fill="#9CA3AF" transform="rotate(14 35 15)"/>
-        <path d="M16 24 C16 14 48 14 48 24 Z" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="2"/>
-        <rect x="13" y="23" width="38" height="5" rx="2.5" fill="#9CA3AF"/>
-        <path d="M17 28 L47 28 L42 56 Q41.5 59 38.5 59 L25.5 59 Q22.5 59 22 56 Z" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="2"/>
-      </svg>`;
     }
 
     document.getElementById('customer-login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!db) { showToast('تعذر الاتصال بقاعدة البيانات', 'error'); return; }
       const name = document.getElementById('customer-name-input').value.trim();
-      const input = document.getElementById('customer-phone-input').value.trim().replace(/\D/g, '');
-      if (name.length < 2) { showToast('يرجى إدخال اسمك الكريم (حرفين على الأقل)', 'error'); return; }
-      if (!/^05\d{8}$/.test(input)) { showToast('يرجى إدخال رقم جوال سعودي صحيح يبدأ بـ 05 (10 أرقام)', 'error'); return; }
-
-      const btn = document.getElementById('btn-login-submit');
-      btn.disabled = true;
-      btn.textContent = 'جاري فتح البطاقة...';
-
-      try {
-        const ref = db.ref('customers/' + input);
-        const snap = await ref.once('value');
-        if (!snap.exists()) {
-          await ref.set({ name, phone: input, stamps: 0, totalRewards: 0, rewardCode: null, history: [], createdAt: new Date().toISOString() });
-          showToast(`أهلاً بك يا ${name} في KOALA MATCHA! تم إنشاء بطاقتك بنجاح 🐨`, 'success');
-        } else {
-          await ref.update({ name });
-          showToast(`أهلاً بعودتك يا ${name}! تم فتح بطاقتك`, 'success');
-        }
-
-        currentCustomerPhone = input;
-        openCustomerDashboard(input);
-        if (pendingAutoCode) {
-          const codeToUse = pendingAutoCode;
-          pendingAutoCode = null;
-          setTimeout(() => redeemOrderCode(codeToUse), 500);
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('حدث خطأ أثناء فتح البطاقة', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'إنشاء بطاقتي / دخول';
-      }
+      const phone = document.getElementById('customer-phone-input').value.trim().replace(/\D/g, '');
+      if (name.length < 2 || !/^05\d{8}$/.test(phone)) return showToast('أدخل الاسم ورقم جوال صحيح (05XXXXXXXX)', 'error');
+      pendingProfile = { name, phone };
+      await sendSmsOtp();
     });
 
-    function openCustomerDashboard(phone) {
-      document.getElementById('customer-login-card').classList.add('hidden');
-      document.getElementById('customer-dashboard').classList.remove('hidden');
-      document.getElementById('display-customer-phone').textContent = phone;
-
-      if (currentCustomerRef) currentCustomerRef.off();
-      currentCustomerRef = db.ref('customers/' + phone);
-      currentCustomerRef.on('value', (snap) => {
-        if (!snap.exists()) return;
-        renderCustomerCard(snap.val());
-      });
-    }
-
-    function logoutCustomer() {
-      if (currentCustomerRef) { currentCustomerRef.off(); currentCustomerRef = null; }
-      if (isScannerRunning) stopQRScanner();
-      currentCustomerPhone = null;
+    async function logoutCustomer() {
+      if (auth) await auth.signOut().catch(() => {});
+      currentCustomerPhone = null; confirmationResult = null;
+      document.getElementById('otp-verification-box').classList.add('hidden');
       document.getElementById('customer-dashboard').classList.add('hidden');
       document.getElementById('customer-login-card').classList.remove('hidden');
-      document.getElementById('customer-name-input').value = '';
-      document.getElementById('customer-phone-input').value = '';
     }
 
-    function renderCustomerCard(data) {
-      const stamps = Math.min(data.stamps || 0, STAMPS_REQUIRED);
-      document.getElementById('display-customer-name').textContent = data.name ? `أهلاً ${data.name} 💚` : 'أهلاً بك';
-      document.getElementById('display-stamp-count').textContent = `${stamps} / ${STAMPS_REQUIRED}`;
-      document.getElementById('customer-total-rewards').textContent = `${data.totalRewards || 0} مكافأة`;
-
-      const grid = document.getElementById('stamps-grid');
-      grid.innerHTML = '';
-      for (let i = 1; i <= STAMPS_REQUIRED; i++) {
-        const filled = i <= stamps;
-        const slot = document.createElement('div');
-        slot.className = `aspect-square rounded-full flex flex-col items-center justify-center relative border-2 transition-all ${filled ? 'bg-matchaSoft border-matchaLight shadow-sm stamp-pop' : 'bg-cream border-dashed border-[#D6CEC0]'}`;
-        slot.innerHTML = `${getMatchaCupSVG(filled)}${filled ? `<span class="absolute -bottom-1 w-5 h-5 rounded-full bg-matcha text-white text-[10px] font-bold flex items-center justify-center shadow">✓</span>` : `<span class="absolute bottom-1.5 text-[10px] font-bold text-[#B5AEA1]">${i}</span>`}`;
-        grid.appendChild(slot);
-      }
-
-      const isRewardReady = stamps >= STAMPS_REQUIRED;
-      const freeSlot = document.createElement('div');
-      freeSlot.className = `aspect-square rounded-full flex flex-col items-center justify-center relative border-2 transition-all ${isRewardReady ? 'bg-amber-50 border-amber-400 shadow-md reward-pulse' : 'bg-lavenderSoft/60 border-dashed border-lavender'}`;
-      freeSlot.innerHTML = `<span class="text-xl leading-none -mb-1">${isRewardReady ? '👑' : '🎁'}</span><span class="text-[11px] font-black mt-1 ${isRewardReady ? 'text-amber-700' : 'text-lavenderDark'}">مجاني</span>`;
-      grid.appendChild(freeSlot);
-
-      const rewardBox = document.getElementById('reward-unlocked-box');
-      if (isRewardReady && data.rewardCode) {
-        rewardBox.classList.remove('hidden');
-        document.getElementById('reward-code-text').textContent = data.rewardCode;
-        const qrContainer = document.getElementById('reward-qr-container');
-        qrContainer.innerHTML = '';
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(qrContainer, { text: data.rewardCode, width: 140, height: 140, colorDark: '#4A5D3F', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H });
-        }
-      } else {
-        rewardBox.classList.add('hidden');
-      }
-
-      const historyEl = document.getElementById('customer-history-list');
-      const history = Array.isArray(data.history) ? [...data.history].reverse() : [];
-      if (history.length === 0) {
-        historyEl.innerHTML = `<p class="text-xs text-[#9B9486] text-center py-4">لا توجد حركات بعد. اشترِ أول كوب ماتشا لك! 🍵</p>`;
-      } else {
-        historyEl.innerHTML = history.map(item => {
-          const isReward = item.type === 'reward';
-          return `<div class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-[#EFEAE0]">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-full flex items-center justify-center text-sm ${isReward ? 'bg-amber-100 text-amber-700' : 'bg-matchaSoft text-matcha'}">${isReward ? '👑' : '🍵'}</span>
-              <div>
-                <p class="text-xs font-bold text-[#2D3728]">${isReward ? 'استبدال مشروب مجاني' : 'إضافة ختم ماتشا'}</p>
-                <p class="text-[10px] font-mono text-[#8B9384]" dir="ltr">${item.code || ''}</p>
-              </div>
-            </div>
-            <span class="text-[10px] font-semibold text-[#8B9384]">${formatArabicTime(item.at)}</span>
-          </div>`;
-        }).join('');
-      }
+    function renderRatings() {
+      const vals = Object.values(ratingsCache || {}).map(v => Number(v?.stars ?? v)).filter(n => n >= 1 && n <= 5);
+      const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      document.getElementById('rating-summary').textContent = `${avg.toFixed(1)} من 5 (${vals.length} تقييم)`;
+      document.getElementById('merchant-ratings-badge').textContent = `${avg.toFixed(1)} ⭐ (${vals.length})`;
+      const sel = Math.round(avg);
+      document.querySelectorAll('#rating-stars .rating-star').forEach(b => {
+        const s = Number(b.dataset.star);
+        b.className = `rating-star text-2xl ${s <= sel ? 'text-amber-400' : 'text-[#D3CBBF]'}`;
+      });
+      const list = document.getElementById('merchant-ratings-list');
+      const rows = Object.entries(ratingsCache || {}).map(([k, v]) => {
+        const phone = (v?.phone || k).match(/05\d{8}/)?.[0] || 'غير مسجّل';
+        const name = (v?.name && v.name !== 'زائر') ? v.name : (allCustomersCache[phone]?.name || 'زائر');
+        return { stars: Number(v?.stars ?? v), name, phone };
+      }).filter(r => r.stars >= 1 && r.stars <= 5);
+      list.innerHTML = rows.length
+        ? rows.map(r => `<div class="flex items-center justify-between p-3 rounded-xl bg-cream/60 border border-[#E5DDD0]"><div><p class="font-bold text-sm">${r.name}</p><p class="font-mono text-xs text-matcha" dir="ltr">${r.phone}</p></div><span class="px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800">${'★'.repeat(r.stars)} (${r.stars}/5)</span></div>`).join('')
+        : `<p class="text-xs text-[#9B9486] text-center py-4">لا توجد تقييمات بعد.</p>`;
     }
 
-    document.getElementById('redeem-code-form').addEventListener('submit', async (e) => {
+    async function submitRating(stars) {
+      if (!db) return;
+      const name = document.getElementById('customer-name-input').value.trim();
+      const rawPhone = document.getElementById('customer-phone-input').value.trim().replace(/\D/g, '');
+      const phone = currentCustomerPhone || (/^05\d{8}$/.test(rawPhone) ? rawPhone : '');
+      const key = phone || localStorage.getItem('koala_rating_voter') || ('guest_' + Date.now());
+      if (!phone) localStorage.setItem('koala_rating_voter', key);
+      await db.ref('ratings/' + key).set({ stars, name: (phone && allCustomersCache[phone]?.name) || name || 'زائر', phone: phone || 'غير مسجّل', at: new Date().toISOString() });
+      showToast(`شكراً لتقييمك (${stars} من 5 نجوم) ⭐`, 'success');
+    }
+
+    document.getElementById('merchant-pin-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const raw = document.getElementById('order-code-input').value.trim().toUpperCase();
-      if (!raw) { showToast('يرجى إدخال رمز الطلب', 'error'); return; }
-      await redeemOrderCode(raw);
-    });
-
-    async function redeemOrderCode(codeInput) {
-      if (!db || !currentCustomerPhone) { showToast('سجّل دخولك برقم جوالك أولاً', 'error'); return; }
-      let code = codeInput.trim().toUpperCase();
-      if (code.includes('CODE=')) {
-        const match = codeInput.match(/[?&]code=([^&]+)/i);
-        if (match) code = match[1].toUpperCase();
-      }
-
-      const btn = document.getElementById('btn-redeem-code');
-      btn.disabled = true; btn.textContent = '...';
-      try {
-        const cRef = db.ref('orderCodes/' + code);
-        const cSnap = await cRef.once('value');
-        if (!cSnap.exists()) { showToast('عذراً، رمز الطلب غير صحيح أو غير موجود', 'error'); return; }
-        const cData = cSnap.val();
-        if (cData.used === true) { showToast('عذراً، هذا الرمز تم استخدامه مسبقاً', 'error'); return; }
-
-        const uRef = db.ref('customers/' + currentCustomerPhone);
-        const uSnap = await uRef.once('value');
-        const uData = uSnap.val() || { stamps: 0, totalRewards: 0, history: [] };
-        const currentStamps = uData.stamps || 0;
-        if (currentStamps >= STAMPS_REQUIRED) { showToast('بطاقتك مكتملة (5/5)! استبدل مشروبك المجاني أولاً 👑', 'info'); return; }
-
-        const newStamps = currentStamps + 1;
-        const nowIso = new Date().toISOString();
-        const newRewardCode = newStamps >= STAMPS_REQUIRED ? generateRandomCode('RW', 5) : (uData.rewardCode || null);
-        const updatedHistory = Array.isArray(uData.history) ? [...uData.history] : [];
-        updatedHistory.push({ type: 'stamp', code, at: nowIso });
-
-        await cRef.update({ used: true, usedBy: currentCustomerPhone, usedAt: nowIso });
-        await uRef.update({ stamps: newStamps, rewardCode: newRewardCode, history: updatedHistory });
-
-        document.getElementById('order-code-input').value = '';
-        showToast('🎉 تم إضافة الختم بنجاح لبطاقتك!', 'success');
-      } catch (err) {
-        console.error('Redeem error:', err);
-        showToast('حدث خطأ أثناء تفعيل الرمز، حاول مرة أخرى', 'error');
-      } finally {
-        btn.disabled = false; btn.textContent = 'تفعيل الختم';
-      }
-    }
-
-    async function toggleQRScanner() {
-      if (isScannerRunning) await stopQRScanner();
-      else await startQRScanner();
-    }
-
-    async function startQRScanner() {
-      const wrapper = document.getElementById('qr-reader-wrapper');
-      const errEl = document.getElementById('scanner-error');
-      const label = document.getElementById('scanner-btn-label');
-      errEl.classList.add('hidden');
-      wrapper.classList.remove('hidden');
-      try {
-        html5QrCode = new Html5Qrcode("qr-reader");
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
-          async (decodedText) => {
-            await stopQRScanner();
-            document.getElementById('order-code-input').value = decodedText;
-            await redeemOrderCode(decodedText);
-          },
-          () => {}
-        );
-        isScannerRunning = true;
-        label.textContent = 'إيقاف الكاميرا';
-      } catch (err) {
-        console.error('Camera error:', err);
-        wrapper.classList.add('hidden');
-        errEl.textContent = 'تعذر فتح الكاميرا (تأكد من منح الصلاحية أو أدخل الرمز يدوياً أعلاه)';
-        errEl.classList.remove('hidden');
-        isScannerRunning = false;
-        label.textContent = 'مسح الباركود بالكاميرا';
-      }
-    }
-
-    async function stopQRScanner() {
-      const wrapper = document.getElementById('qr-reader-wrapper');
-      const label = document.getElementById('scanner-btn-label');
-      if (html5QrCode && isScannerRunning) {
-        try { await html5QrCode.stop(); html5QrCode.clear(); } catch (e) { console.warn(e); }
-      }
-      isScannerRunning = false;
-      wrapper.classList.add('hidden');
-      label.textContent = 'مسح الباركود بالكاميرا';
-    }
-
-    document.getElementById('merchant-pin-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pin = document.getElementById('merchant-pin-input').value.trim();
-      if (pin === activeMerchantPin) {
+      if (document.getElementById('merchant-pin-input').value.trim() === activeMerchantPin) {
         document.getElementById('merchant-pin-screen').classList.add('hidden');
         document.getElementById('merchant-dashboard').classList.remove('hidden');
-        document.getElementById('merchant-pin-input').value = '';
-        subscribeMerchantData();
-        showToast('تم فتح لوحة التاجر بنجاح', 'success');
-      } else {
-        showToast('رمز الحماية (PIN) غير صحيح', 'error');
-      }
+      } else showToast('رمز الحماية غير صحيح', 'error');
     });
 
     function lockMerchant() {
-      if (db) { db.ref('orderCodes').off(); db.ref('customers').off(); }
       document.getElementById('merchant-dashboard').classList.add('hidden');
       document.getElementById('merchant-pin-screen').classList.remove('hidden');
     }
 
-    function subscribeMerchantData() {
-      if (!db) return;
-      db.ref('orderCodes').on('value', (snap) => {
-        const all = snap.val() || {};
-        const codes = Object.keys(all).map(k => ({ id: k, ...all[k] }));
-        let available = 0;
-        codes.forEach(c => { if (!c.used) available++; });
-        codes.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-        document.getElementById('stat-available-codes').textContent = available;
-        renderMerchantCodesList(codes.slice(0, 25));
-      });
-
-      db.ref('customers').on('value', (snap) => {
-        allCustomersCache = snap.val() || {};
-        const list = Object.entries(allCustomersCache).map(([key, data]) => ({ phone: key, ...data }));
-        let totalStamps = 0, totalRewards = 0;
-        list.forEach(d => { totalStamps += (d.stamps || 0); totalRewards += (d.totalRewards || 0); });
-        document.getElementById('stat-customers').textContent = list.length;
-        document.getElementById('stat-stamps').textContent = totalStamps + (totalRewards * STAMPS_REQUIRED);
-        document.getElementById('stat-rewards').textContent = totalRewards;
-        renderMerchantCustomersList(list);
-      });
-    }
-
-    function renderMerchantCustomersList(customers) {
-      const list = document.getElementById('merchant-customers-list');
-      if (!list) return;
-      if (!customers || customers.length === 0) {
-        list.innerHTML = `<p class="text-xs text-[#9B9486] text-center py-4">لا يوجد عملاء بعد.</p>`;
-        return;
-      }
-      const sorted = [...customers].sort((a, b) => (b.stamps || 0) - (a.stamps || 0));
-      list.innerHTML = sorted.map(c => {
-        const stamps = Math.min(c.stamps || 0, STAMPS_REQUIRED);
-        const remaining = Math.max(STAMPS_REQUIRED - stamps, 0);
-        const isReady = stamps >= STAMPS_REQUIRED;
-        const totalRewards = c.totalRewards || 0;
-        return `<div class="flex items-center justify-between p-3 rounded-xl border ${isReady ? 'bg-amber-50 border-amber-300' : 'bg-cream/60 border-[#E5DDD0]'}">
-          <div>
-            <p class="font-bold text-sm text-[#2D3728]">${c.name || 'عميل'}</p>
-            <p class="font-mono font-bold text-xs text-matcha" dir="ltr">${c.phone || 'بدون رقم'}</p>
-            <p class="text-[10px] text-[#6B7265] font-semibold mt-0.5">
-              أختامه: <span class="font-bold text-matcha">${stamps} / ${STAMPS_REQUIRED}</span>
-              ${totalRewards > 0 ? ` • صَرف ${totalRewards} مجاني` : ''}
-            </p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${isReady ? 'bg-amber-200 text-amber-900' : 'bg-lavenderSoft text-lavenderDark'}">
-            ${isReady ? '👑 المجاني جاهز' : `باقي ${remaining} ${remaining === 1 ? 'ختم' : 'أختام'}`}
-          </span>
-        </div>`;
-      }).join('');
-    }
-
-    function renderMerchantCodesList(codes) {
-      const list = document.getElementById('merchant-codes-list');
-      if (codes.length === 0) {
-        list.innerHTML = `<p class="text-xs text-[#9B9486] text-center py-4">لم يتم توليد رموز بعد.</p>`;
-        return;
-      }
-      list.innerHTML = codes.map(c => {
-        const isUsed = c.used === true;
-        return `<div class="flex items-center justify-between p-2.5 rounded-xl border ${isUsed ? 'bg-cream/60 border-[#E5DDD0] opacity-75' : 'bg-white border-emerald-200'}">
-          <div>
-            <p class="font-mono font-black text-sm text-matcha" dir="ltr">${c.code || c.id}</p>
-            <p class="text-[10px] text-[#8B9384] font-semibold mt-0.5">
-              ${isUsed ? `استخدمه: ${c.usedBy || 'عميل'} • ${formatArabicTime(c.usedAt)}` : `أُنشئ: ${formatArabicTime(c.createdAt)}`}
-            </p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${isUsed ? 'bg-gray-200 text-gray-600' : 'bg-emerald-100 text-emerald-700'}">
-            ${isUsed ? 'مستخدم' : 'متاح للاستخدام'}
-          </span>
-        </div>`;
-      }).join('');
-    }
-
-    async function generateNewOrderCode() {
-      if (!db) { showToast('تعذر الاتصال بقاعدة البيانات', 'error'); return; }
-      const btn = document.getElementById('btn-generate-qr');
-      btn.disabled = true;
-      try {
-        const newCode = generateRandomCode('KM', 6);
-        const payload = { code: newCode, used: false, usedBy: null, usedAt: null, createdAt: new Date().toISOString() };
-        await db.ref('orderCodes/' + newCode).set(payload);
-        lastGeneratedCode = newCode;
-        document.getElementById('merchant-generated-code').textContent = newCode;
-        document.getElementById('merchant-qr-result').classList.remove('hidden');
-
-        const baseUrl = window.location.href.split('?')[0];
-        const qrPayload = baseUrl.startsWith('http') ? `${baseUrl}?code=${newCode}` : newCode;
-        const container = document.getElementById('merchant-qr-container');
-        container.innerHTML = '';
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(container, { text: qrPayload, width: 170, height: 170, colorDark: '#2D3728', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H });
-        }
-        showToast(`تم توليد رمز طلب جديد: ${newCode}`, 'success');
-      } catch (err) {
-        console.error('Generate code error:', err);
-        showToast('حدث خطأ أثناء توليد الرمز', 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function copyGeneratedCode() {
-      if (!lastGeneratedCode) return;
-      const temp = document.createElement('textarea');
-      temp.value = lastGeneratedCode;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      document.body.removeChild(temp);
-      showToast('تم نسخ الرمز بنجاح!', 'success');
-    }
-
-    document.getElementById('change-pin-form').addEventListener('submit', async (e) => {
+    document.getElementById('change-stamps-required-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const newPin = document.getElementById('new-pin-input').value.trim();
-      const confirmPin = document.getElementById('confirm-pin-input').value.trim();
-      if (!/^\d{4,8}$/.test(newPin)) { showToast('الرمز يجب أن يكون أرقاماً من 4 إلى 8 خانات', 'error'); return; }
-      if (newPin !== confirmPin) { showToast('الرمزان غير متطابقين', 'error'); return; }
-      if (!db) { showToast('تعذر حفظ الرمز لعدم توفر الاتصال بقاعدة البيانات', 'error'); return; }
-      try {
-        await db.ref('merchant/pin').set(newPin);
-        activeMerchantPin = newPin;
-        document.getElementById('new-pin-input').value = '';
-        document.getElementById('confirm-pin-input').value = '';
-        showToast('✅ تم تغيير رمز التاجر وتفعيله على جميع الأجهزة', 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('تعذر تحديث الرمز، تحقق من صلاحيات قاعدة البيانات', 'error');
-      }
-    });
-
-    document.getElementById('merchant-redeem-reward-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!db) return;
-      const query = document.getElementById('merchant-reward-input').value.trim().toUpperCase();
-      if (!query) { showToast('أدخل رقم جوال العميل أو رمز المكافأة', 'error'); return; }
-      const list = Object.entries(allCustomersCache).map(([key, data]) => ({ phone: key, ...data }));
-      const target = list.find(c => c.phone === query || (c.rewardCode && c.rewardCode.toUpperCase() === query));
-      if (!target) { showToast('لم يتم العثور على عميل بهذا الرقم أو رمز المكافأة', 'error'); return; }
-      if ((target.stamps || 0) < STAMPS_REQUIRED) { showToast(`هذا العميل لديه ${target.stamps || 0} أختام فقط (يحتاج 5 أختام)`, 'error'); return; }
-      try {
-        const nowIso = new Date().toISOString();
-        const history = Array.isArray(target.history) ? [...target.history] : [];
-        history.push({ type: 'reward', code: target.rewardCode || 'FREE-DRINK', at: nowIso });
-        await db.ref('customers/' + target.phone).update({ stamps: 0, rewardCode: null, totalRewards: (target.totalRewards || 0) + 1, history });
-        document.getElementById('merchant-reward-input').value = '';
-        showToast(`✅ تم صرف المشروب المجاني للعميل ${target.phone} وتصفير البطاقة`, 'success');
-      } catch (err) {
-        console.error('Reward redeem error:', err);
-        showToast('حدث خطأ أثناء صرف المكافأة', 'error');
-      }
+      const n = parseInt(document.getElementById('stamps-required-input').value, 10);
+      if (isNaN(n) || n < 1 || n > 20 || !db) return;
+      await db.ref('merchant/stampsRequired').set(n);
+      showToast(`تم تحديث عدد الأختام المطلوبة إلى ${n}`, 'success');
     });
   </script>
 </body>
