@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KOALA MATCHA — صمم مشروبك 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f2e9;
+    --sage: #5c8d52;
+    --sage-dark: #2c4c28;
+    --lavender: #9b7bc2;
+    --ink: #1e241c;
+    --panel: rgba(255, 253, 248, 0.92);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Tajawal', sans-serif; background: #141a13; color: var(--ink);
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+
+  /* الشريط العلوي */
+  .topbar {
+    position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .brand-pill {
+    pointer-events: auto; background: var(--panel); backdrop-filter: blur(10px);
+    padding: 8px 16px; border-radius: 999px; border: 2px solid rgba(92,141,82,0.25);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 8px;
+  }
+  .brand-pill b { font-family: 'El Messiri', serif; font-size: 16px; color: var(--sage-dark); }
+  .brand-pill small { font-size: 11px; color: #5f6d5c; }
+  .top-actions { display: flex; gap: 8px; pointer-events: auto; }
+  .btn-chip {
+    border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 12px; font-weight: 700;
+    background: var(--panel); color: var(--ink); cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18); transition: transform .15s;
+  }
+  .btn-chip:active { transform: scale(.94); }
+
+  /* رسالة التوجيه */
+  #hint {
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 10;
+    background: rgba(30,36,28,0.82); color: #fff; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; pointer-events: none; text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25); transition: opacity .35s;
+  }
+
+  /* زر الدخول عند الباب */
+  #enter-btn {
+    position: fixed; bottom: 38px; left: 50%; transform: translateX(-50%); z-index: 12;
+    border: 0; border-radius: 999px; padding: 15px 36px; font: inherit; font-size: 17px; font-weight: 800;
+    background: linear-gradient(135deg, #6fa35b, #3e6d36); color: #fff; cursor: pointer;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.38); animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(111,163,91,0.7), 0 16px 36px rgba(0,0,0,0.38); }
+    100% { box-shadow: 0 0 0 18px rgba(111,163,91,0), 0 16px 36px rgba(0,0,0,0.38); }
+  }
+
+  /* إشعار سريع عند الضغط على مكون 3D */
+  #toast {
+    position: fixed; top: 122px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    z-index: 20; background: #9b7bc2; color: #fff; padding: 8px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
+    transition: all .25s ease; box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* لوحة العيارات السفلية */
+  #drawer {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 15;
+    background: var(--panel); backdrop-filter: blur(14px);
+    border-radius: 26px 26px 0 0; border-top: 2px solid rgba(92,141,82,0.22);
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -16px 40px rgba(0,0,0,0.22);
+    transform: translateY(105%); transition: transform .55s cubic-bezier(.2,1.1,.3,1);
+    max-width: 780px; margin: 0 auto;
+  }
+  #drawer.open { transform: translateY(0); }
+  .scale-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #172017; color: #b7ff9a; padding: 10px 14px; border-radius: 16px; margin-bottom: 12px;
+  }
+  .scale-readout { font-family: monospace; font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  .scale-btns { display: flex; gap: 6px; }
+  .sbtn {
+    border: 1px solid rgba(183,255,154,0.35); background: rgba(255,255,255,0.08); color: #fff;
+    padding: 6px 12px; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sbtn:active { background: #5c8d52; }
+
+  .sliders {
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 14px;
+    max-height: 22vh; overflow-y: auto; padding-bottom: 6px;
+  }
+  @media (min-width: 640px) { .sliders { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  .ctrl { display: grid; gap: 3px; font-size: 12px; font-weight: 700; }
+  .ctrl span { display: flex; justify-content: space-between; }
+  .ctrl b { color: var(--sage-dark); }
+  input[type=range] { width: 100%; accent-color: var(--sage); cursor: pointer; }
+
+  .checkout-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px;
+    padding-top: 10px; border-top: 1px dashed rgba(30,36,28,0.18);
+  }
+  .price-box { font-weight: 800; font-size: 20px; color: var(--sage-dark); }
+  .btn-order {
+    border: 0; border-radius: 14px; padding: 12px 22px; font: inherit; font-size: 15px; font-weight: 800;
+    background: linear-gradient(135deg, #5c8d52, #365f2e); color: #fff; cursor: pointer;
+    box-shadow: 0 10px 22px rgba(54,95,46,0.3);
+  }
+
+  /* نافذة تأكيد الطلب */
+  dialog {
+    border: 0; border-radius: 26px; padding: 22px; width: min(92vw, 420px);
+    background: #fffdf8; color: var(--ink); text-align: center;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.45);
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); }
+  .order-code {
+    display: inline-block; background: #edf5ea; color: var(--sage-dark);
+    border: 2px dashed var(--sage); padding: 8px 18px; border-radius: 14px;
+    font-family: monospace; font-size: 22px; font-weight: 800; margin: 10px 0;
+  }
+  .wa-btn {
+    display: block; width: 100%; text-decoration: none; text-align: center;
+    background: #25d366; color: #fff; padding: 12px; border-radius: 14px;
+    font-weight: 800; margin-top: 10px;
+  }
+  .close-btn {
+    display: block; width: 100%; margin-top: 8px; padding: 10px; border-radius: 12px;
+    border: 1px solid #ddd; background: #fff; font: inherit; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<div class="topbar">
+  <div class="brand-pill">
+    <span>🐨</span>
+    <div>
+      <b dir="ltr">KOALA MATCHA</b><br>
+      <small>الرياض • حي الصفا</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-chip" id="replay-btn" hidden>إعادة الجولة</button>
+    <a class="btn-chip" href="index.html" style="text-decoration:none">رجوع للمتجر</a>
+  </div>
+</div>
+
+<div id="hint">اضغط على باب المتجر للدخول وتصميم كوبك</div>
+<div id="toast"></div>
+<button id="enter-btn">ادخل المتجر ←</button>
+
+<div id="drawer">
+  <div class="scale-bar">
+    <div>
+      <div style="font-size:10px;opacity:.75">ميزان الباريستا الرقمي</div>
+      <div class="scale-readout" id="scale-display">0.0 g</div>
+    </div>
+    <div class="scale-btns">
+      <button class="sbtn" id="tare-btn">TARE</button>
+      <button class="sbtn" id="reset-btn">RESET</button>
+    </div>
+  </div>
+
+  <div class="sliders">
+    <label class="ctrl"><span>بودرة ماتشا <b id="v-matcha">0g</b></span><input id="r-matcha" type="range" min="0" max="15" step="1" value="0"></label>
+    <label class="ctrl"><span>ماء دافئ <b id="v-water">0g</b></span><input id="r-water" type="range" min="0" max="80" step="5" value="0"></label>
+    <label class="ctrl"><span>حليب بارد <b id="v-milk">0g</b></span><input id="r-milk" type="range" min="0" max="200" step="10" value="0"></label>
+    <label class="ctrl"><span>سيروب <b id="v-syrup">0g</b></span><input id="r-syrup" type="range" min="0" max="40" step="5" value="0"></label>
+    <label class="ctrl"><span>ثلج <b id="v-ice">0 مكعب</b></span><input id="r-ice" type="range" min="0" max="8" step="1" value="0"></label>
+    <label class="ctrl"><span>رغوة <b id="v-foam">0g</b></span><input id="r-foam" type="range" min="0" max="60" step="5" value="0"></label>
+  </div>
+
+  <div class="checkout-row">
+    <div>
+      <div style="font-size:11px;color:#5f6d5c">السعر التقديري</div>
+      <div class="price-box" id="price-display">18 ر.س</div>
+    </div>
+    <button class="btn-order" id="order-btn">تأكيد تصميمي</button>
+  </div>
+</div>
+
+<dialog id="order-modal">
+  <h3 style="margin:0;font-family:'El Messiri',serif;color:var(--sage-dark)">تم حفظ تصميمك بنجاح 🐨</h3>
+  <div class="order-code" id="modal-code">DO-0000</div>
+  <p id="modal-summary" style="font-size:13px;line-height:1.7;color:#444;margin:8px 0"></p>
+  <a id="wa-link" class="wa-btn" target="_blank" rel="noopener">إرسال التأكيد عبر واتساب (اختياري)</a>
+  <button class="close-btn" id="modal-close">إغلاق</button>
+</dialog>
+
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#f4efe4');
+  scene.fog = new THREE.Fog('#f4efe4', 10, 26);
+
+  const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 60);
+  camera.position.set(0, 1.65, 8.2);
+  camera.lookAt(0, 1.5, 0);
+
+  // إضاءة دافئة ومريحة
+  scene.add(new THREE.AmbientLight('#fffaf0', 0.95));
+  const dirLight = new THREE.DirectionalLight('#fff3dc', 1.15);
+  dirLight.position.set(3, 8, 5);
+  dirLight.castShadow = true;
+  scene.add(dirLight);
+
+  const barSpot = new THREE.PointLight('#fff1cf', 1.6, 10);
+  barSpot.position.set(0, 3.2, -3.2);
+  scene.add(barSpot);
+
+  // --- دالة رسم ستيكر KOALA MATCHA البنفسجي على الكوب ---
+  function makeStickerTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 512, 512);
+
+    // الدائرة البنفسجية
+    ctx.fillStyle = '#9b7bc2';
+    ctx.beginPath(); ctx.arc(256, 256, 190, 0, Math.PI * 2); ctx.fill();
+
+    // رسم كوالا بسيط وواضح
+    ctx.fillStyle = '#aeb3b7'; ctx.strokeStyle = '#1f2326'; ctx.lineWidth = 10;
+    // الأذنين
+    [175, 337].forEach(x => {
+      ctx.beginPath(); ctx.arc(x, 195, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#eef0f2';
+      ctx.beginPath(); ctx.arc(x, 195, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#aeb3b7';
+    });
+    // الرأس
+    ctx.beginPath(); ctx.ellipse(256, 220, 72, 58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // الأنف والعيون
+    ctx.fillStyle = '#1f2326';
+    ctx.beginPath(); ctx.ellipse(256, 232, 16, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(222, 214, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(290, 214, 9, 0, Math.PI * 2); ctx.fill();
+
+    // النص
+    ctx.fillStyle = '#1f2326'; ctx.font = '800 50px Tajawal, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('KOALA', 256, 330);
+    ctx.fillText('MATCHA', 256, 382);
+    ctx.fillStyle = '#fff'; ctx.font = '800 46px Tajawal, sans-serif';
+    ctx.fillText('KOALA', 256, 328);
+    ctx.fillText('MATCHA', 256, 380);
+
+    // نجمة بيضاء صغيرة
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(385, 275, 8, 0, Math.PI * 2); ctx.fill();
+
+    return new THREE.CanvasTexture(c);
+  }
+
+  // --- دالة رسم لوحة جدارية ---
+  function makePosterTexture(title, bg, accent) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 640);
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.arc(256, 270, 130, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1e241c'; ctx.font = '700 46px El Messiri, serif'; ctx.textAlign = 'center';
+    ctx.fillText(title, 256, 510);
+    ctx.font = '500 26px Tajawal, sans-serif';
+    ctx.fillText('KOALA MATCHA • RIYADH', 256, 560);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // --- بناء المحل الواسع ---
+  const floorMat = new THREE.MeshStandardMaterial({ color: '#e6dcc8', roughness: 0.85 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 22), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.z = -1; floor.receiveShadow = true;
+  scene.add(floor);
+
+  const wallCream = new THREE.MeshStandardMaterial({ color: '#f6f1e6', roughness: 0.9 });
+  const wallSage = new THREE.MeshStandardMaterial({ color: '#d7e3d1', roughness: 0.9 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: '#b98b5f', roughness: 0.65 });
+  const oakLight = new THREE.MeshStandardMaterial({ color: '#d5b28c', roughness: 0.6 });
+
+  // الجدران الجانبية والخلفية
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(12, 5.2, 0.3), wallSage);
+  backWall.position.set(0, 2.6, -6.2); scene.add(backWall);
+
+  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 16), wallCream);
+  leftWall.position.set(-5.2, 2.6, 1.5); scene.add(leftWall);
+
+  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 16), wallCream);
+  rightWall.position.set(5.2, 2.6, 1.5); scene.add(rightWall);
+
+  const ceiling = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 16), wallCream);
+  ceiling.position.set(0, 5.1, 1.5); scene.add(ceiling);
+
+  // ألواح خشبية (Slats) على الجدران الجانبية
+  for (let z = 3.2; z >= -5.2; z -= 0.55) {
+    const slL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.2, 0.14), oakLight);
+    slL.position.set(-5.0, 2.1, z); scene.add(slL);
+    const slR = slL.clone(); slR.position.x = 5.0; scene.add(slR);
+  }
+
+  // لوحات جدارية مؤطرة
+  const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.65, 0.08), new THREE.MeshStandardMaterial({ map: makePosterTexture('ماتشا طبيعية', '#fbf7ef', '#8eb95c') }));
+  p1.position.set(-2.6, 2.8, -6.0); scene.add(p1);
+  const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.65, 0.08), new THREE.MeshStandardMaterial({ map: makePosterTexture('كوالا لافندر', '#fbf7ef', '#9b7bc2') }));
+  p2.position.set(2.6, 2.8, -6.0); scene.add(p2);
+
+  // رفوف عرض خلفية
+  [2.05, 3.05].forEach(y => {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 0.4), woodMat);
+    shelf.position.set(0, y, -5.85); scene.add(shelf);
+    for (let x = -1.2; x <= 1.2; x += 0.6) {
+      const tin = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.11, 0.28, 18),
+        new THREE.MeshStandardMaterial({ color: Math.abs(x) > 0.5 ? '#9b7bc2' : '#5c8d52', roughness: 0.4 })
+      );
+      tin.position.set(x, y + 0.18, -5.82); scene.add(tin);
+    }
+  });
+
+  // --- الباب المزدوج في الواجهة ---
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(12, 5.2, 0.35), wallCream);
+  // فتحة وسطية عبر لوحين
+  const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.2, 0.3), wallCream);
+  frontLeft.position.set(-3.7, 2.6, 4.2); scene.add(frontLeft);
+  const frontRight = new THREE.Mesh(new THREE.BoxGeometry(4.6, 5.2, 0.3), wallCream);
+  frontRight.position.set(3.7, 2.6, 4.2); scene.add(frontRight);
+  const frontTop = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.0, 0.3), wallCream);
+  frontTop.position.set(0, 4.2, 4.2); scene.add(frontTop);
+
+  // لافتة المتجر فوق الباب
+  const signCanvas = document.createElement('canvas'); signCanvas.width = 768; signCanvas.height = 192;
+  const sctx = signCanvas.getContext('2d');
+  sctx.fillStyle = '#253922'; sctx.fillRect(0, 0, 768, 192);
+  sctx.fillStyle = '#e7f5df'; sctx.font = '800 72px El Messiri, serif'; sctx.textAlign = 'center';
+  sctx.fillText('KOALA MATCHA', 384, 100);
+  sctx.fillStyle = '#c8b4e3'; sctx.font = '600 32px Tajawal, sans-serif';
+  sctx.fillText('الرياض • حي الصفا', 384, 152);
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.8, 0.12), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(signCanvas) }));
+  sign.position.set(0, 3.85, 4.4); scene.add(sign);
+
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: '#e4f0e6', transparent: true, opacity: 0.35, roughness: 0.1 });
+  const leftDoorPivot = new THREE.Group(); leftDoorPivot.position.set(-1.38, 0, 4.2);
+  const rightDoorPivot = new THREE.Group(); rightDoorPivot.position.set(1.38, 0, 4.2);
+
+  function buildDoorLeaf(side) {
+    const g = new THREE.Group();
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.36, 3.18, 0.08), glassMat);
+    leaf.position.set(side * 0.68, 1.59, 0); g.add(leaf);
+    const frameB = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, 0.12), woodMat);
+    frameB.position.set(side * 0.68, 0.08, 0); g.add(frameB);
+    const frameT = frameB.clone(); frameT.position.y = 3.1; g.add(frameT);
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 10), new THREE.MeshStandardMaterial({ color: '#2b241d', metalness: 0.6 }));
+    handle.position.set(side * 1.15, 1.45, 0.08); g.add(handle);
+    return g;
+  }
+  leftDoorPivot.add(buildDoorLeaf(1));
+  rightDoorPivot.add(buildDoorLeaf(-1));
+  scene.add(leftDoorPivot, rightDoorPivot);
+
+  // --- الكاونتر (البار) ---
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.05, 1.55), oakLight);
+  counter.position.set(0, 0.525, -3.4); counter.receiveShadow = true; counter.castShadow = true;
+  scene.add(counter);
+
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.08, 1.7), new THREE.MeshStandardMaterial({ color: '#faf6ee', roughness: 0.35 }));
+  counterTop.position.set(0, 1.09, -3.4); counterTop.receiveShadow = true;
+  scene.add(counterTop);
+
+  // --- الميزان الرقمي (LCD) ---
+  const scaleGroup = new THREE.Group();
+  scaleGroup.position.set(0, 1.13, -3.28);
+  const scaleBody = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 0.72), new THREE.MeshStandardMaterial({ color: '#1b1f1a', roughness: 0.4 }));
+  scaleBody.position.y = 0.04; scaleBody.castShadow = true; scaleGroup.add(scaleBody);
+
+  const lcdCanvas = document.createElement('canvas'); lcdCanvas.width = 256; lcdCanvas.height = 96;
+  const lcdCtx = lcdCanvas.getContext('2d');
+  const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+  const lcdScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.16), new THREE.MeshBasicMaterial({ map: lcdTex }));
+  lcdScreen.rotation.x = -Math.PI / 2 + 0.35;
+  lcdScreen.position.set(0, 0.085, 0.25);
+  scaleGroup.add(lcdScreen);
+  scene.add(scaleGroup);
+
+  function updateScaleLCD(val) {
+    lcdCtx.fillStyle = '#0f170f'; lcdCtx.fillRect(0, 0, 256, 96);
+    lcdCtx.fillStyle = '#b7ff9a'; lcdCtx.font = '800 54px monospace'; lcdCtx.textAlign = 'center';
+    lcdCtx.fillText(`${val.toFixed(1)} g`, 128, 66);
+    lcdTex.needsUpdate = true;
+    document.getElementById('scale-display').textContent = `${val.toFixed(1)} g`;
+  }
+
+  // --- الكوب الشفاف المطابق لصورتك (يبدأ فارغ) ---
+  const cupGroup = new THREE.Group();
+  cupGroup.position.set(0, 1.21, -3.28);
+
+  const cupOuter = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.17, 0.62, 32, 1, true),
+    new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.32, roughness: 0.08, side: THREE.DoubleSide })
+  );
+  cupOuter.position.y = 0.31; cupGroup.add(cupOuter);
+
+  // الغطاء الشفاف
+  const lid = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.255, 0.255, 0.055, 32),
+    new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, roughness: 0.1 })
+  );
+  lid.position.y = 0.63; cupGroup.add(lid);
+
+  // ستيكر KOALA MATCHA البنفسجي
+  const sticker = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.214, 0.195, 0.26, 28, 1, true, -0.7, 1.4),
+    new THREE.MeshBasicMaterial({ map: makeStickerTexture(), transparent: true, side: THREE.DoubleSide })
+  );
+  sticker.position.y = 0.28; sticker.rotation.y = Math.PI * 0.5;
+  cupGroup.add(sticker);
+
+  // طبقات السوائل داخل الكوب (تبدأ بارتفاع 0)
+  const milkLayer = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.162, 1, 24), new THREE.MeshStandardMaterial({ color: '#fdfaf0', roughness: 0.3 }));
+  const matchaLayer = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.166, 1, 24), new THREE.MeshStandardMaterial({ color: '#7ea84c', transparent: true, opacity: 0.92, roughness: 0.25 }));
+  const syrupLayer = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 1, 24), new THREE.MeshStandardMaterial({ color: '#d7a158', roughness: 0.2 }));
+  const foamLayer = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.215, 1, 24), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 }));
+  [syrupLayer, milkLayer, matchaLayer, foamLayer].forEach(m => { m.visible = false; cupGroup.add(m); });
+
+  const iceGroup = new THREE.Group(); cupGroup.add(iceGroup);
+  scene.add(cupGroup);
+
+  // --- الإضافات 3D القابلة للضغط بجانب الكوب ---
+  const interactiveProps = [];
+  function addProp(name, label, mesh, x, z, onClick) {
+    mesh.position.set(x, 1.13 + (mesh.userData.halfH || 0.2), z);
+    mesh.userData = { ...mesh.userData, label, onClick, baseY: mesh.position.y };
+    scene.add(mesh);
+    interactiveProps.push(mesh);
+  }
+
+  // علبة الماتشا (+2g)
+  const tinMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.34, 24), new THREE.MeshStandardMaterial({ color: '#5c8d52', roughness: 0.35 }));
+  tinMesh.userData.halfH = 0.17;
+  addProp('matcha', 'تمت إضافة +2g بودرة ماتشا', tinMesh, -1.05, -3.25, () => bumpSlider('r-matcha', 2));
+
+  // زجاجة السيروب (+10g)
+  const syrupMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.5, 20), new THREE.MeshStandardMaterial({ color: '#c48f4d', roughness: 0.2 }));
+  syrupMesh.userData.halfH = 0.25;
+  addProp('syrup', 'تمت إضافة +10g سيروب', syrupMesh, -0.68, -3.45, () => bumpSlider('r-syrup', 10));
+
+  // علبة الحليب (+40g)
+  const milkBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.48, 0.22), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.45 }));
+  milkBox.userData.halfH = 0.24;
+  addProp('milk', 'تمت إضافة +40g حليب بارد', milkBox, 0.85, -3.35, () => bumpSlider('r-milk', 40));
+
+  // وعاء الثلج (+1 مكعب)
+  const iceBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.18, 22), new THREE.MeshStandardMaterial({ color: '#9b7bc2', roughness: 0.3 }));
+  iceBowl.userData.halfH = 0.09;
+  addProp('ice', 'تمت إضافة مكعب ثلج', iceBowl, 1.28, -3.18, () => bumpSlider('r-ice', 1));
+
+  // --- إدارة الحالة والرسوم ---
+  let stage = 'door'; // door -> walking -> bar
+  let animT = 0;
+  let tareOffset = 0;
+  let rawWeight = 0;
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  function bumpSlider(id, delta) {
+    const el = document.getElementById(id);
+    el.value = Math.min(+el.max, +el.value + delta);
+    syncRecipe();
+    showToast(interactiveProps.find(p => p.userData.onClick && p)?.userData.label || 'تمت الإضافة');
+  }
+
+  function syncRecipe() {
+    const matcha = +document.getElementById('r-matcha').value;
+    const water = +document.getElementById('r-water').value;
+    const milk = +document.getElementById('r-milk').value;
+    const syrup = +document.getElementById('r-syrup').value;
+    const ice = +document.getElementById('r-ice').value;
+    const foam = +document.getElementById('r-foam').value;
+
+    document.getElementById('v-matcha').textContent = `${matcha}g`;
+    document.getElementById('v-water').textContent = `${water}g`;
+    document.getElementById('v-milk').textContent = `${milk}g`;
+    document.getElementById('v-syrup').textContent = `${syrup}g`;
+    document.getElementById('v-ice').textContent = ice === 0 ? '0 مكعب' : `${ice} مكعب`;
+    document.getElementById('v-foam').textContent = `${foam}g`;
+
+    rawWeight = matcha + water + milk + syrup + (ice * 15) + foam;
+    updateScaleLCD(Math.max(0, rawWeight - tareOffset));
+
+    // تحديث ارتفاع طبقات الكوب
+    const totalFill = Math.min(1, (milk + water + matcha * 3 + syrup + foam) / 360);
+    let y = 0.02;
+    const setLayer = (mesh, h) => {
+      if (h > 0.005) {
+        mesh.visible = true;
+        mesh.scale.y = h;
+        mesh.position.y = y + h / 2;
+        y += h;
+      } else { mesh.visible = false; }
+    };
+    const syrupH = (syrup / 40) * 0.09;
+    const milkH = (milk / 200) * 0.25;
+    const matchaH = ((water + matcha * 4) / 140) * 0.20;
+    const foamH = (foam / 60) * 0.11;
+
+    setLayer(syrupLayer, syrupH);
+    setLayer(milkLayer, milkH);
+    setLayer(matchaLayer, matchaH);
+    setLayer(foamLayer, foamH);
+
+    // تحديث الثلج
+    iceGroup.clear();
+    for (let i = 0; i < ice; i++) {
+      const cube = new THREE.Mesh(
+        new THREE.BoxGeometry(0.085, 0.085, 0.085),
+        new THREE.MeshPhysicalMaterial({ color: '#eefaff', transparent: true, opacity: 0.72, roughness: 0.08 })
+      );
+      cube.position.set(
+        Math.cos(i * 1.4) * 0.09,
+        Math.min(0.5, Math.max(0.12, y - 0.06) + (i % 2) * 0.05),
+        Math.sin(i * 1.4) * 0.09
+      );
+      cube.rotation.set(i * 0.3, i * 0.5, i * 0.2);
+      iceGroup.add(cube);
+    }
+
+    // تحديث السعر
+    const price = 18 + (matcha > 6 ? 4 : 0) + (syrup > 0 ? 3 : 0) + (foam > 0 ? 3 : 0);
+    document.getElementById('price-display').textContent = `${price} ر.س`;
+  }
+
+  ['r-matcha','r-water','r-milk','r-syrup','r-ice','r-foam'].forEach(id => {
+    document.getElementById(id).addEventListener('input', syncRecipe);
+  });
+  syncRecipe();
+
+  document.getElementById('tare-btn').onclick = () => { tareOffset = rawWeight; updateScaleLCD(0); showToast('تم تصفير الميزان (TARE)'); };
+  document.getElementById('reset-btn').onclick = () => {
+    ['r-matcha','r-water','r-milk','r-syrup','r-ice','r-foam'].forEach(id => document.getElementById(id).value = 0);
+    tareOffset = 0; syncRecipe(); showToast('تم تفريغ الكوب إلى 0.0 g');
+  };
+
+  function enterShop() {
+    if (stage !== 'door') return;
+    stage = 'walking'; animT = 0;
+    document.getElementById('enter-btn').hidden = true;
+    document.getElementById('hint').textContent = 'جاري الدخول إلى بار كوالا ماتشا...';
+  }
+  document.getElementById('enter-btn').onclick = enterShop;
+  document.getElementById('replay-btn').onclick = () => {
+    stage = 'door'; animT = 0;
+    leftDoorPivot.rotation.y = 0; rightDoorPivot.rotation.y = 0;
+    camera.position.set(0, 1.65, 8.2); camera.lookAt(0, 1.5, 0);
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('enter-btn').hidden = false;
+    document.getElementById('replay-btn').hidden = true;
+    document.getElementById('hint').textContent = 'اضغط على باب المتجر للدخول وتصميم كوبك';
+  };
+
+  // تفاعل النقر على الباب أو الإضافات 3D
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+
+    if (stage === 'door') { enterShop(); return; }
+    if (stage === 'bar') {
+      const hits = raycaster.intersectObjects(interactiveProps);
+      if (hits.length) {
+        const obj = hits[0].object;
+        obj.userData.onClick();
+        showToast(obj.userData.label);
+        obj.position.y = obj.userData.baseY + 0.08;
+        setTimeout(() => { obj.position.y = obj.userData.baseY; }, 180);
+      }
+    }
+  });
+
+  // تأكيد الطلب + زر واتساب اختياري
+  const modal = document.getElementById('order-modal');
+  document.getElementById('order-btn').onclick = () => {
+    const code = 'DO-' + Math.floor(1000 + Math.random() * 9000);
+    const summary = `ماتشا: ${document.getElementById('r-matcha').value}g | ماء: ${document.getElementById('r-water').value}g | حليب: ${document.getElementById('r-milk').value}g | سيروب: ${document.getElementById('r-syrup').value}g | ثلج: ${document.getElementById('r-ice').value} | رغوة: ${document.getElementById('r-foam').value}g | الوزن: ${rawWeight}g | السعر: ${document.getElementById('price-display').textContent}`;
+    document.getElementById('modal-code').textContent = code;
+    document.getElementById('modal-summary').textContent = summary;
+    const waText = encodeURIComponent(`طلب جديد من KOALA MATCHA\nالكود: ${code}\n${summary}`);
+    document.getElementById('wa-link').href = `https://wa.me/966505528973?text=${waText}`;
+    modal.showModal();
+  };
+  document.getElementById('modal-close').onclick = () => modal.close();
+
+  // حلقة الحركة
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  function animate() {
+    requestAnimationFrame(animate);
+    if (stage === 'walking') {
+      animT += 0.0085;
+      const p = Math.min(1, animT);
+      const e = easeOutCubic(p);
+
+      // فتح البابين بسلاسة
+      const doorP = Math.min(1, p * 2.2);
+      leftDoorPivot.rotation.y = -doorP * 1.45;
+      rightDoorPivot.rotation.y = doorP * 1.45;
+
+      // حركة كاميرا الجوال من الباب -> السيب -> فوق الكوب والميزان
+      const z = THREE.MathUtils.lerp(8.2, -1.75, e);
+      const y = THREE.MathUtils.lerp(1.65, 2.02, e) + Math.sin(p * Math.PI * 5) * (1 - p) * 0.04;
+      camera.position.set(0, y, z);
+      camera.lookAt(0, THREE.MathUtils.lerp(1.5, 1.38, e), -3.28);
+
+      if (p >= 1) {
+        stage = 'bar';
+        document.getElementById('drawer').classList.add('open');
+        document.getElementById('replay-btn').hidden = false;
+        document.getElementById('hint').textContent = 'اضغط على العلب بجانب الكوب أو استخدم العيارات بالأسفل';
+      }
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
